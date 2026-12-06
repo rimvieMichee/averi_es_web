@@ -5,8 +5,9 @@ import { MatCardModule } from '@angular/material/card';
 import { firstValueFrom, throwError } from 'rxjs';
 import { Api, errorMessage, newKey } from '../../core/api';
 import { dateFr, fcfa, label } from '../../core/format';
-import { Col, DataTable } from '../../shared/data-table';
+import { Col, DataTable, TableFilter, enumFilter } from '../../shared/data-table';
 import { Dialogs } from '../../shared/dialog.service';
+import { BarChart, Donut } from '../../shared/charts';
 import { Notify } from '../../shared/notify';
 import { Badge, Kpi, PageHeader, State } from '../../shared/ui';
 
@@ -15,7 +16,7 @@ const METHODS = [{ value: 'BANK_TRANSFER', label: 'Virement' }, { value: 'MOBILE
 // ========== SA-01 : tableau de bord plateforme ==========
 @Component({
   selector: 'app-platform-dashboard',
-  imports: [PageHeader, State, Kpi, MatCardModule, MatButtonModule, RouterLink],
+  imports: [PageHeader, State, Kpi, MatCardModule, MatButtonModule, RouterLink, Donut, BarChart],
   template: `
     <app-page-header title="Tableau de bord plateforme" subtitle="Vue d'ensemble des entreprises clientes et des abonnements">
       <button mat-stroked-button (click)="sweep()">Exécuter le cycle des abonnements</button>
@@ -23,12 +24,16 @@ const METHODS = [{ value: 'BANK_TRANSFER', label: 'Virement' }, { value: 'MOBILE
     <app-state [loading]="loading()" [error]="error()">
       @if (d(); as d) {
         <div class="kpis">
-          <app-kpi [value]="d.companiesByStatus['ACTIVE'] ?? 0" label="Entreprises actives" />
-          <app-kpi [value]="d.companiesByStatus['SUSPENDED'] ?? 0" label="Entreprises suspendues" />
-          <app-kpi [value]="d.subscriptionsByStatus['GRACE'] ?? 0" label="Abonnements en grâce" />
-          <app-kpi [value]="d.subscriptionsByStatus['EXPIRED'] ?? 0" label="Abonnements expirés" />
-          <app-kpi [value]="fcfa(d.invoicedAmount)" label="Facturé" />
-          <app-kpi [value]="fcfa(d.collectedAmount)" label="Encaissé" />
+          <app-kpi [value]="d.companiesByStatus['ACTIVE'] ?? 0" label="Entreprises actives" icon="domain" />
+          <app-kpi [value]="d.companiesByStatus['SUSPENDED'] ?? 0" label="Entreprises suspendues" icon="pause_circle" />
+          <app-kpi [value]="d.subscriptionsByStatus['GRACE'] ?? 0" label="Abonnements en grâce" icon="hourglass_top" />
+          <app-kpi [value]="d.subscriptionsByStatus['EXPIRED'] ?? 0" label="Abonnements expirés" icon="event_busy" />
+          <app-kpi [value]="fcfa(d.invoicedAmount)" label="Facturé" icon="receipt_long" />
+          <app-kpi [value]="fcfa(d.collectedAmount)" label="Encaissé" icon="account_balance_wallet" />
+        </div>
+        <div class="g2">
+          <mat-card><h3>Abonnements par statut</h3><app-donut [data]="subs(d)" centerLabel="abonnements" title="Abonnements par statut" /></mat-card>
+          <mat-card><h3>Facturé et encaissé</h3><app-bar-chart [data]="money(d)" title="Facturé et encaissé" /></mat-card>
         </div>
         <h2>Échéances proches</h2>
         @if (d.expiringSoon.length === 0) { <p class="muted">Aucune échéance dans les 30 prochains jours.</p> }
@@ -37,7 +42,7 @@ const METHODS = [{ value: 'BANK_TRANSFER', label: 'Virement' }, { value: 'MOBILE
         }
       }
     </app-state>`,
-  styles: `.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; } .row { display: flex; justify-content: space-between; padding: 12px 16px; margin-bottom: 8px; } .muted { color: var(--mat-sys-on-surface-variant); }`,
+  styles: `.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; } .row { display: flex; justify-content: space-between; padding: 12px 16px; margin-bottom: 8px; } .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; } @media (max-width: 900px) { .g2 { grid-template-columns: 1fr; } } mat-card { padding: 18px; } h3 { margin: 0 0 8px; font-size: 16px; } .muted { color: var(--mat-sys-on-surface-variant); }`,
 })
 export class PlatformDashboard {
   private readonly api = inject(Api);
@@ -46,6 +51,8 @@ export class PlatformDashboard {
   readonly loading = signal(true); readonly error = signal<string | null>(null);
   readonly d = signal<{ companiesByStatus: Record<string, number>; subscriptionsByStatus: Record<string, number>; invoicedAmount: string; collectedAmount: string; expiringSoon: { id: string; endsAt: string; company: { id: string; name: string } }[] } | null>(null);
   constructor() { this.load(); }
+  subs(d: { subscriptionsByStatus: Record<string, number> }) { return Object.entries(d.subscriptionsByStatus).map(([k, v]) => ({ name: label(k), count: v })); }
+  money(d: { invoicedAmount: string; collectedAmount: string }) { return [{ label: 'Facturé', value: Number(d.invoicedAmount) }, { label: 'Encaissé', value: Number(d.collectedAmount) }]; }
   load() { this.api.get<ReturnType<typeof this.d>>('/platform/dashboard').subscribe({ next: (r) => { this.d.set(r); this.loading.set(false); }, error: (e) => { this.error.set(errorMessage(e)); this.loading.set(false); } }); }
   async sweep() {
     try { const r = await firstValueFrom(this.api.post<Record<string, number>>('/platform/subscriptions/sweep')); this.notify.ok(`Cycle exécuté : ${JSON.stringify(r)}`); this.load(); } catch (e) { this.notify.fail(e); }
@@ -60,7 +67,7 @@ export class PlatformDashboard {
     <app-page-header title="Entreprises" subtitle="Comptes clients de la plateforme">
       <button mat-flat-button (click)="create()">Nouvelle entreprise</button>
     </app-page-header>
-    <app-data-table #t [url]="'/platform/companies'" [columns]="cols" [clickable]="true" (rowClick)="open($event)" emptyText="Aucune entreprise pour le moment." />`,
+    <app-data-table #t [url]="'/platform/companies'" [filters]="filters" [columns]="cols" [clickable]="true" (rowClick)="open($event)" emptyText="Aucune entreprise pour le moment." />`,
 })
 export class Companies {
   private readonly api = inject(Api);
@@ -68,6 +75,7 @@ export class Companies {
   private readonly router = inject(Router);
   private readonly notify = inject(Notify);
   private readonly table = viewChild.required<DataTable>('t');
+  readonly filters: TableFilter[] = [enumFilter('status', 'Statut', ['DRAFT', 'ACTIVE', 'SUSPENDED', 'ARCHIVED'])];
   readonly cols: Col[] = [
     { key: 'name', label: 'Entreprise' }, { key: 'ifu', label: 'IFU' }, { key: 'status', label: 'Statut', type: 'badge' },
     { key: 'subscription.plan.name', label: 'Forfait' }, { key: 'subscription.endsAt', label: 'Échéance', type: 'date' }, { key: 'createdAt', label: 'Créée le', type: 'date' },
@@ -206,9 +214,10 @@ export class Plans {
 @Component({
   selector: 'app-subscriptions',
   imports: [PageHeader, DataTable],
-  template: `<app-page-header title="Abonnements" subtitle="Cycle : actif, grâce, expiré" /><app-data-table url="/platform/subscriptions" [columns]="cols" />`,
+  template: `<app-page-header title="Abonnements" subtitle="Cycle : actif, grâce, expiré" /><app-data-table url="/platform/subscriptions" [filters]="filters" [columns]="cols" />`,
 })
 export class Subscriptions {
+  readonly filters: TableFilter[] = [enumFilter('status', 'Statut', ['PENDING', 'ACTIVE', 'GRACE', 'EXPIRED', 'SUSPENDED', 'CANCELLED'])];
   readonly cols: Col[] = [
     { key: 'company.name', label: 'Entreprise' }, { key: 'plan.name', label: 'Forfait' }, { key: 'status', label: 'Statut', type: 'badge' },
     { key: 'startsAt', label: 'Début', type: 'date' }, { key: 'endsAt', label: 'Échéance', type: 'date' }, { key: 'priceSnapshot', label: 'Prix', type: 'money', align: 'right' },
@@ -221,7 +230,7 @@ export class Subscriptions {
   imports: [PageHeader, DataTable, MatButtonModule],
   template: `
     <app-page-header title="Factures" subtitle="Règlements partiels possibles, plafonnés au solde" />
-    <app-data-table #t url="/platform/invoices" [columns]="cols">
+    <app-data-table #t url="/platform/invoices" [filters]="filters" [columns]="cols">
       <ng-template #actions let-r>
         @if (r.status === 'ISSUED') { <button mat-button (click)="pay(r)">Enregistrer un règlement</button> }
       </ng-template>
@@ -232,6 +241,7 @@ export class Invoices {
   private readonly dialogs = inject(Dialogs);
   private readonly notify = inject(Notify);
   private readonly table = viewChild.required<DataTable>('t');
+  readonly filters: TableFilter[] = [enumFilter('status', 'Statut', ['DRAFT', 'ISSUED', 'PAID', 'VOID'])];
   readonly cols: Col[] = [
     { key: 'number', label: 'N°' }, { key: 'company.name', label: 'Entreprise' }, { key: 'amount', label: 'Montant', type: 'money', align: 'right' },
     { key: 'paidAmount', label: 'Réglé', type: 'money', align: 'right' }, { key: 'status', label: 'Statut', type: 'badge' }, { key: 'dueAt', label: 'Échéance', type: 'date' },

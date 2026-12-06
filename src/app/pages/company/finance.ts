@@ -7,7 +7,7 @@ import { firstValueFrom } from 'rxjs';
 import { Api, newKey, Page } from '../../core/api';
 import { AuthStore } from '../../core/auth';
 import { fcfa, label, monthLabel } from '../../core/format';
-import { Col, DataTable } from '../../shared/data-table';
+import { Col, DataTable, TableFilter, enumFilter } from '../../shared/data-table';
 import { Dialogs } from '../../shared/dialog.service';
 import { Notify } from '../../shared/notify';
 import { PageHeader } from '../../shared/ui';
@@ -36,7 +36,7 @@ const METHODS = [{ value: 'BANK_TRANSFER', label: 'Virement' }, { value: 'MOBILE
       </app-data-table>
     }
     <h2>Historique des paiements</h2>
-    <app-data-table #hist url="/payments" [params]="{ periodId: period() }" [columns]="histCols" [searchable]="false" emptyText="Aucun paiement enregistré.">
+    <app-data-table #hist url="/payments" [params]="{ periodId: period() }" [filters]="histFilters" [columns]="histCols" [searchable]="false" emptyText="Aucun paiement enregistré.">
       <ng-template #actions let-r>
         @if (auth.can('payments.create') && !auth.isReadOnly() && r.status === 'CONFIRMED' && !r.reversedPaymentId) { <button mat-button (click)="reverse(r)">Annuler</button> }
       </ng-template>
@@ -57,6 +57,7 @@ export class Payments {
     { key: 'employee.employeeNumber', label: 'Matricule' }, { key: 'n', label: 'Employé', type: 'fn', fn: (r) => `${r.employee.lastName} ${r.employee.firstName}` },
     { key: 'net', label: 'Net dû', type: 'money', align: 'right' }, { key: 'paid', label: 'Payé', type: 'money', align: 'right' }, { key: 'remaining', label: 'Reste', type: 'money', align: 'right' }, { key: 'status', label: 'Statut', type: 'badge' },
   ];
+  readonly histFilters: TableFilter[] = [enumFilter('status', 'Statut', ['PENDING', 'CONFIRMED', 'FAILED', 'CANCELLED', 'REVERSED']), enumFilter('method', 'Mode', ['CASH', 'BANK_TRANSFER', 'MOBILE_MONEY', 'CHEQUE'])];
   readonly histCols: Col[] = [
     { key: 'paidAt', label: 'Date', type: 'date' }, { key: 'who', label: 'Bénéficiaire(s)', type: 'fn', fn: (r) => (r.allocations ?? []).map((a: any) => a.payroll?.employee ? `${a.payroll.employee.lastName} ${a.payroll.employee.firstName}` : '').filter(Boolean).join(', ') || (r.reversedPaymentId ? 'Contre-passation' : '—') },
     { key: 'amount', label: 'Montant', type: 'money', align: 'right' }, { key: 'method', label: 'Mode', type: 'label' }, { key: 'reference', label: 'Référence' }, { key: 'status', label: 'Statut', type: 'badge' },

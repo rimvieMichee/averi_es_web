@@ -8,7 +8,7 @@ import { firstValueFrom } from 'rxjs';
 import { Api, errorMessage } from '../../core/api';
 import { AuthStore } from '../../core/auth';
 import { dateFr, fcfa, label, monthLabel } from '../../core/format';
-import { Col, DataTable } from '../../shared/data-table';
+import { Col, DataTable, TableFilter, enumFilter } from '../../shared/data-table';
 import { Dialogs } from '../../shared/dialog.service';
 import { Notify } from '../../shared/notify';
 import { Badge, Kpi, PageHeader, State } from '../../shared/ui';
@@ -21,13 +21,14 @@ import { Badge, Kpi, PageHeader, State } from '../../shared/ui';
     <app-page-header title="Paie" subtitle="Périodes de paie et workflow d'approbation">
       @if (auth.can('payroll.calculate') && !auth.isReadOnly()) { <button mat-flat-button (click)="create()">Nouvelle période</button> }
     </app-page-header>
-    <app-data-table url="/payroll/periods" [columns]="cols" [searchable]="false" [clickable]="true" (rowClick)="open($event)" emptyText="Aucune période de paie." />`,
+    <app-data-table url="/payroll/periods" [filters]="filters" [columns]="cols" [searchable]="false" [clickable]="true" (rowClick)="open($event)" emptyText="Aucune période de paie." />`,
 })
 export class PayrollList {
   readonly auth = inject(AuthStore);
   private readonly api = inject(Api);
   private readonly dialogs = inject(Dialogs);
   private readonly router = inject(Router);
+  readonly filters: TableFilter[] = [enumFilter('status', 'Statut', ['DRAFT', 'NEEDS_REVIEW', 'SUBMITTED', 'REJECTED', 'APPROVED', 'PAYMENT_IN_PROGRESS', 'CLOSED'])];
   readonly cols: Col[] = [
     { key: 'p', label: 'Période', type: 'fn', fn: (r) => monthLabel(r.year, r.month) }, { key: 'status', label: 'Statut', type: 'badge' },
     { key: 'ruleVersion.code', label: 'Règles' }, { key: 'rv', label: 'Nature', type: 'fn', fn: (r) => (r.ruleVersion?.isDemo ? 'Démonstration' : 'Validées') }, { key: 'createdAt', label: 'Créée le', type: 'date' },
@@ -57,13 +58,13 @@ export class PayrollList {
         </app-page-header>
         @if (p.ruleVersion.isDemo) { <div class="demo" role="note">RÈGLES DE DÉMONSTRATION FICTIVES : ces résultats n'ont aucune valeur légale.</div> }
         <div class="kpis">
-          <app-kpi [value]="p.totals.headcount" label="Employés" />
-          <app-kpi [value]="fcfa(p.totals.gross)" label="Brut total" />
-          <app-kpi [value]="fcfa(p.totals.deductions)" label="Retenues" />
-          <app-kpi [value]="fcfa(p.totals.net)" label="Net à payer" />
-          <app-kpi [value]="fcfa(p.totals.employerCost)" label="Coût employeur" />
-          <app-kpi [value]="p.totals.blockingAnomalies" label="Anomalies bloquantes" />
-          <app-kpi [value]="p.totals.warnings" label="Avertissements" />
+          <app-kpi [value]="p.totals.headcount" label="Employés" icon="groups" />
+          <app-kpi [value]="fcfa(p.totals.gross)" label="Brut total" icon="payments" />
+          <app-kpi [value]="fcfa(p.totals.deductions)" label="Retenues" icon="remove_circle_outline" />
+          <app-kpi [value]="fcfa(p.totals.net)" label="Net à payer" icon="savings" />
+          <app-kpi [value]="fcfa(p.totals.employerCost)" label="Coût employeur" icon="business_center" />
+          <app-kpi [value]="p.totals.blockingAnomalies" label="Anomalies bloquantes" icon="report" />
+          <app-kpi [value]="p.totals.warnings" label="Avertissements" icon="warning_amber" />
         </div>
         @if (!auth.isReadOnly()) {
           <div class="actions">
@@ -92,7 +93,7 @@ export class PayrollList {
         </app-data-table>
       }
     </app-state>`,
-  styles: `.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; } .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; } .demo { background: #fde4e4; color: #8a1c1c; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-weight: 500; } .muted { color: var(--mat-sys-on-surface-variant); }`,
+  styles: `.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 16px; } .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; } .demo { background: #fde4e4; color: #8a1c1c; padding: 10px 14px; border-radius: 8px; margin-bottom: 16px; font-weight: 500; } .muted { color: var(--mat-sys-on-surface-variant); }`,
 })
 export class PayrollDetail {
   readonly auth = inject(AuthStore);

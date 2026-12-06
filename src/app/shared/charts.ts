@@ -1,86 +1,121 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, ElementRef, OnDestroy, afterNextRender, computed, effect, input, viewChild } from '@angular/core';
+import * as echarts from 'echarts/core';
+import { BarChart as EBar, LineChart as ELine, PieChart as EPie } from 'echarts/charts';
+import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from 'echarts/components';
+import { CanvasRenderer } from 'echarts/renderers';
 
-const PALETTE = ['#2563eb', '#16a34a', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#64748b'];
+echarts.use([EBar, ELine, EPie, GridComponent, TooltipComponent, LegendComponent, TitleComponent, CanvasRenderer]);
 
-// ========== Courbe d'évolution (SVG pur, sans dépendance) : [{ label, value }] ==========
+const PALETTE = ['#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#64748b'];
+const TEXT = '#64748b';
+const fr = new Intl.NumberFormat('fr-FR');
+
+// ========== Conteneur ECharts réutilisable : animation, redimensionnement automatique, accessibilité ==========
+@Component({
+  selector: 'app-echart',
+  template: `<div #host class="host" role="img" [attr.aria-label]="label()"></div>`,
+  styles: `:host { display: block; } .host { width: 100%; height: 100%; min-height: 120px; }`,
+  host: { '[style.height.px]': 'height()' },
+})
+export class EChart implements OnDestroy {
+  readonly option = input.required<echarts.EChartsCoreOption>();
+  readonly height = input(260);
+  readonly label = input('Graphique');
+  private readonly host = viewChild.required<ElementRef<HTMLDivElement>>('host');
+  private chart?: echarts.ECharts;
+  private observer?: ResizeObserver;
+
+  constructor() {
+    afterNextRender(() => {
+      this.chart = echarts.init(this.host().nativeElement);
+      this.chart.setOption(this.option());
+      this.observer = new ResizeObserver(() => this.chart?.resize());
+      this.observer.observe(this.host().nativeElement);
+    });
+    effect(() => { const o = this.option(); this.chart?.setOption(o, true); });
+  }
+  ngOnDestroy() { this.observer?.disconnect(); this.chart?.dispose(); }
+}
+
+const tooltip = { backgroundColor: '#0f172a', borderWidth: 0, textStyle: { color: '#fff', fontSize: 12 }, padding: [8, 12] };
+
+// ========== Courbe lissée avec dégradé : [{ label, value }] ==========
 @Component({
   selector: 'app-line-chart',
-  template: `
-    <svg viewBox="0 0 600 220" role="img" [attr.aria-label]="title()" preserveAspectRatio="none">
-      @for (g of grid(); track g.y) {
-        <line [attr.x1]="40" [attr.x2]="590" [attr.y1]="g.y" [attr.y2]="g.y" stroke="#e5eaf3" />
-        <text x="34" [attr.y]="g.y + 4" text-anchor="end" class="t">{{ g.v }}</text>
-      }
-      <path [attr.d]="area()" fill="url(#g)" />
-      <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".25" /><stop offset="1" stop-color="#2563eb" stop-opacity="0" /></linearGradient></defs>
-      <path [attr.d]="line()" fill="none" stroke="#2563eb" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
-      @for (p of pts(); track p.x) {
-        <circle [attr.cx]="p.x" [attr.cy]="p.y" r="4" fill="#fff" stroke="#2563eb" stroke-width="2"><title>{{ p.label }} : {{ p.value }}</title></circle>
-        <text [attr.x]="p.x" y="212" text-anchor="middle" class="t">{{ p.label }}</text>
-      }
-    </svg>`,
-  styles: `svg { width: 100%; height: 220px; display: block; } .t { font-size: 11px; fill: #64748b; }`,
+  imports: [EChart],
+  template: `<app-echart [option]="opt()" [height]="height()" [label]="title()" />`,
+  styles: `:host { display: block; }`,
 })
 export class LineChart {
   readonly data = input.required<{ label: string; value: number }[]>();
   readonly title = input('Évolution');
-  private readonly max = computed(() => { const m = Math.max(1, ...this.data().map((d) => d.value)); return Math.ceil(m / 4) * 4 || 4; });
-  readonly pts = computed(() => this.data().map((d, i, a) => ({ ...d, x: 50 + (i * 530) / Math.max(1, a.length - 1), y: 180 - (d.value / this.max()) * 160 })));
-  readonly line = computed(() => this.pts().map((p, i) => `${i ? 'L' : 'M'}${p.x},${p.y}`).join(' '));
-  readonly area = computed(() => { const p = this.pts(); return p.length ? `${this.line()} L${p[p.length - 1].x},180 L${p[0].x},180 Z` : ''; });
-  readonly grid = computed(() => [0, 1, 2, 3, 4].map((i) => ({ y: 180 - i * 40, v: Math.round((this.max() / 4) * i) })));
+  readonly height = input(260);
+  readonly unit = input('');
+  readonly opt = computed<echarts.EChartsCoreOption>(() => ({
+    animationDuration: 1200, animationEasing: 'cubicOut',
+    grid: { left: 8, right: 16, top: 16, bottom: 4, containLabel: true },
+    tooltip: { ...tooltip, trigger: 'axis', valueFormatter: (v: number) => `${fr.format(v)}${this.unit()}` },
+    xAxis: { type: 'category', boundaryGap: false, data: this.data().map((d) => d.label), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT } },
+    yAxis: { type: 'value', minInterval: 1, axisLabel: { color: TEXT }, splitLine: { lineStyle: { color: '#eef2f7', type: 'dashed' } } },
+    series: [{
+      type: 'line', smooth: true, symbol: 'circle', symbolSize: 8, showSymbol: false, data: this.data().map((d) => d.value),
+      lineStyle: { width: 3, color: '#4f46e5' }, itemStyle: { color: '#4f46e5', borderColor: '#fff', borderWidth: 2 },
+      areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(79,70,229,.32)' }, { offset: 1, color: 'rgba(79,70,229,0)' }] } },
+      emphasis: { focus: 'series' },
+    }],
+  }));
 }
 
-// ========== Anneau de répartition avec légende : [{ name, count }] ==========
+// ========== Anneau de répartition : [{ name, count }] ==========
 @Component({
   selector: 'app-donut',
-  template: `
-    <div class="d">
-      <svg viewBox="0 0 120 120" role="img" [attr.aria-label]="title()">
-        <circle cx="60" cy="60" r="44" fill="none" stroke="#eef2f9" stroke-width="18" />
-        @for (s of slices(); track s.name) {
-          <circle cx="60" cy="60" r="44" fill="none" [attr.stroke]="s.color" stroke-width="18" [attr.stroke-dasharray]="s.dash" [attr.stroke-dashoffset]="s.offset" transform="rotate(-90 60 60)"><title>{{ s.name }} : {{ s.count }}</title></circle>
-        }
-        <text x="60" y="58" text-anchor="middle" class="n">{{ total() }}</text>
-        <text x="60" y="74" text-anchor="middle" class="s">{{ centerLabel() }}</text>
-      </svg>
-      <ul>@for (s of slices(); track s.name) { <li><i [style.background]="s.color"></i>{{ s.name }}<b>{{ s.count }}</b></li> }</ul>
-    </div>`,
-  styles: `
-    .d { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; } svg { width: 150px; height: 150px; flex: none; }
-    .n { font-size: 24px; font-weight: 700; fill: #0f1d3a; } .s { font-size: 9px; fill: #64748b; }
-    ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; flex: 1; min-width: 140px; }
-    li { display: flex; align-items: center; gap: 8px; } li b { margin-left: auto; } i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-  `,
+  imports: [EChart],
+  template: `<app-echart [option]="opt()" [height]="height()" [label]="title()" />`,
+  styles: `:host { display: block; }`,
 })
 export class Donut {
   readonly data = input.required<{ name: string; count: number }[]>();
   readonly title = input('Répartition');
   readonly centerLabel = input('employés');
-  readonly total = computed(() => this.data().reduce((n, d) => n + d.count, 0));
-  readonly slices = computed(() => {
-    const c = 2 * Math.PI * 44; let acc = 0; const t = this.total() || 1;
-    return this.data().map((d, i) => { const len = (d.count / t) * c; const s = { ...d, color: PALETTE[i % PALETTE.length], dash: `${len} ${c - len}`, offset: -acc }; acc += len; return s; });
+  readonly height = input(260);
+  readonly opt = computed<echarts.EChartsCoreOption>(() => {
+    const total = this.data().reduce((n, d) => n + d.count, 0);
+    return {
+      color: PALETTE, animationType: 'expansion', animationDuration: 1100,
+      tooltip: { ...tooltip, trigger: 'item', formatter: '{b} : {c} ({d} %)' },
+      legend: { orient: 'vertical', right: 0, top: 'middle', icon: 'circle', itemWidth: 9, itemHeight: 9, textStyle: { color: '#334155', fontSize: 12 } },
+      title: { text: String(total), subtext: this.centerLabel(), left: '23%', top: '40%', textAlign: 'center', textStyle: { fontSize: 26, fontWeight: 700, color: '#0f172a' }, subtextStyle: { color: TEXT, fontSize: 11 } },
+      series: [{
+        type: 'pie', radius: ['56%', '80%'], center: ['24%', '50%'], avoidLabelOverlap: true, label: { show: false },
+        itemStyle: { borderRadius: 8, borderColor: '#fff', borderWidth: 3 }, emphasis: { scale: true, scaleSize: 6 },
+        data: this.data().map((d) => ({ name: d.name, value: d.count })),
+      }],
+    };
   });
 }
 
-// ========== Histogramme : [{ label, value }] avec infobulle ==========
+// ========== Histogramme arrondi : [{ label, value }] ==========
 @Component({
   selector: 'app-bar-chart',
-  template: `
-    <svg viewBox="0 0 600 220" role="img" [attr.aria-label]="title()" preserveAspectRatio="none">
-      @for (b of bars(); track b.x) {
-        <rect [attr.x]="b.x" [attr.y]="b.y" [attr.width]="b.w" [attr.height]="b.h" rx="6" fill="#2563eb"><title>{{ b.label }} : {{ b.text }}</title></rect>
-        <text [attr.x]="b.x + b.w / 2" y="212" text-anchor="middle" class="t">{{ b.label }}</text>
-      }
-    </svg>`,
-  styles: `svg { width: 100%; height: 220px; display: block; } .t { font-size: 11px; fill: #64748b; }`,
+  imports: [EChart],
+  template: `<app-echart [option]="opt()" [height]="height()" [label]="title()" />`,
+  styles: `:host { display: block; }`,
 })
 export class BarChart {
   readonly data = input.required<{ label: string; value: number }[]>();
   readonly title = input('Histogramme');
-  readonly bars = computed(() => {
-    const d = this.data(); const max = Math.max(1, ...d.map((x) => x.value)); const slot = 570 / Math.max(1, d.length); const w = Math.min(46, slot * 0.6);
-    return d.map((x, i) => ({ ...x, x: 15 + i * slot + (slot - w) / 2, w, h: Math.max(2, (x.value / max) * 170), y: 190 - Math.max(2, (x.value / max) * 170), text: new Intl.NumberFormat('fr-FR').format(x.value) + ' FCFA' }));
-  });
+  readonly height = input(260);
+  readonly unit = input(' FCFA');
+  readonly opt = computed<echarts.EChartsCoreOption>(() => ({
+    animationDuration: 900, animationEasing: 'elasticOut',
+    grid: { left: 8, right: 8, top: 16, bottom: 4, containLabel: true },
+    tooltip: { ...tooltip, trigger: 'axis', axisPointer: { type: 'shadow' }, valueFormatter: (v: number) => `${fr.format(v)}${this.unit()}` },
+    xAxis: { type: 'category', data: this.data().map((d) => d.label), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: TEXT } },
+    yAxis: { type: 'value', axisLabel: { color: TEXT, formatter: (v: number) => (v >= 1e6 ? `${v / 1e6} M` : v >= 1e3 ? `${v / 1e3} k` : String(v)) }, splitLine: { lineStyle: { color: '#eef2f7', type: 'dashed' } } },
+    series: [{
+      type: 'bar', barMaxWidth: 36, data: this.data().map((d) => d.value),
+      itemStyle: { borderRadius: [10, 10, 0, 0], color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: '#6366f1' }, { offset: 1, color: '#4f46e5' }] } },
+      emphasis: { itemStyle: { color: '#4338ca' } },
+    }],
+  }));
 }

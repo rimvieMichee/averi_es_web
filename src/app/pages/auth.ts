@@ -18,13 +18,13 @@ const STYLES = `
   h1 { font: var(--mat-sys-headline-small); font-weight: 700; margin: 0 0 4px; color: #0f1d3a; }
   p { color: var(--mat-sys-on-surface-variant); margin: 0 0 16px; }
   .err { color: #8a1c1c; background: #fdecec; padding: 8px 12px; border-radius: 8px; } .ok { color: #14532d; background: #e6f6ec; padding: 8px 12px; border-radius: 8px; }
-  a { color: #2563eb; font-weight: 500; }
-  button[type=submit] { height: 48px; font-size: 16px; --mat-button-filled-container-color: #2563eb; --mat-button-filled-label-text-color: #fff; }
+  a { color: #4f46e5; font-weight: 500; }
+  button[type=submit] { height: 48px; font-size: 16px; --mat-button-filled-container-color: #4f46e5; --mat-button-filled-label-text-color: #fff; }
   /* ========== Connexion : panneau de marque + formulaire ========== */
   .split { width: min(960px, 100%); display: grid; grid-template-columns: 1.1fr 1fr; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); background: #fff; }
-  .hero { color: #fff; padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; background: linear-gradient(160deg, #2563eb 0%, #1e3a8a 60%, #0f1d3a 100%); }
+  .hero { color: #fff; padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; background: linear-gradient(160deg, #4f46e5 0%, #1e3a8a 60%, #0f1d3a 100%); }
   .brand { display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 700; letter-spacing: .5px; }
-  .brand .logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: #2563eb; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
+  .brand .logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: #4f46e5; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
   .hero h2 { font-size: 26px; line-height: 1.25; margin: 0 0 12px; font-weight: 700; }
   .hero ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
   .hero li { display: flex; align-items: center; gap: 12px; opacity: .95; }

@@ -21,8 +21,8 @@ import { Notifications } from '../company/admin';
       @if (d(); as d) {
         <app-page-header [title]="'Bonjour ' + d.firstName" subtitle="Votre espace employé" />
         <div class="kpis">
-          <app-kpi [value]="d.unreadNotifications" label="Notifications non lues" />
-          <app-kpi [value]="d.pendingCorrections" label="Corrections en attente" />
+          <app-kpi [value]="d.unreadNotifications" label="Notifications non lues" icon="notifications" />
+          <app-kpi [value]="d.pendingCorrections" label="Corrections en attente" icon="edit_note" />
         </div>
         <mat-card class="card">
           <h3>Dernier bulletin</h3>

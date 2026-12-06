@@ -10,7 +10,7 @@ import { firstValueFrom } from 'rxjs';
 import { Api, errorMessage, Page } from '../../core/api';
 import { AuthStore } from '../../core/auth';
 import { dateFr, fcfa, label } from '../../core/format';
-import { Col, DataTable } from '../../shared/data-table';
+import { Col, DataTable, TableFilter, enumFilter } from '../../shared/data-table';
 import { Dialogs } from '../../shared/dialog.service';
 import { Field } from '../../shared/dialogs';
 import { Notify } from '../../shared/notify';
@@ -69,10 +69,10 @@ type Dash = {
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
     .kpi { background: #fff; border-radius: 16px; padding: 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 3px rgba(15,29,58,.08); }
     .kpi div { display: flex; flex-direction: column; } .v { font-size: 24px; font-weight: 700; color: #0f1d3a; } .l { color: #64748b; font-size: 13px; }
-    .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; } .b { background: #e0e9ff; color: #2563eb; } .g { background: #dcfce7; color: #16a34a; } .o { background: #fff1d6; color: #d97706; } .p { background: #ede4ff; color: #7c3aed; }
+    .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; } .b { background: #eef0ff; color: #4f46e5; } .g { background: #dcfce7; color: #16a34a; } .o { background: #fff1d6; color: #d97706; } .p { background: #ede4ff; color: #7c3aed; }
     .grid2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; } @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
     mat-card { padding: 18px; background: #fff; } h3 { margin: 0 0 12px; font-size: 16px; color: #0f1d3a; } h3 small { color: #64748b; font-weight: 400; margin-left: 6px; }
-    .row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef2f9; font-size: 14px; } .row:last-child { border: 0; } .row mat-icon { color: #2563eb; font-size: 20px; width: 20px; height: 20px; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef2f9; font-size: 14px; } .row:last-child { border: 0; } .row mat-icon { color: #4f46e5; font-size: 20px; width: 20px; height: 20px; }
     .r { margin-left: auto; color: #64748b; white-space: nowrap; } .muted { color: #64748b; } .mass { margin-top: 8px; }
   `,
 })
@@ -99,21 +99,13 @@ export class CompanyDashboard {
 // ========== EN-02 : liste des employés + création ==========
 @Component({
   selector: 'app-employees',
-  imports: [PageHeader, DataTable, MatButtonModule, MatSelectModule, MatFormFieldModule],
+  imports: [PageHeader, DataTable, MatButtonModule],
   template: `
     <app-page-header title="Employés" subtitle="Dossiers du personnel">
       @if (auth.can('reports.read', 'employees.read')) { <button mat-stroked-button (click)="export()">Exporter (CSV)</button> }
       @if (auth.can('employees.create') && !auth.isReadOnly()) { <button mat-flat-button (click)="create()">Nouvel employé</button> }
     </app-page-header>
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f">
-      <mat-label>Statut</mat-label>
-      <mat-select [value]="status()" (valueChange)="status.set($event)">
-        <mat-option value="">Tous</mat-option>
-        @for (s of statuses; track s) { <mat-option [value]="s">{{ label(s) }}</mat-option> }
-      </mat-select>
-    </mat-form-field>
-    <app-data-table #t url="/employees" [params]="{ status: status() }" [columns]="cols" [clickable]="true" (rowClick)="open($event)" emptyText="Aucun employé trouvé." />`,
-  styles: `.f { width: 220px; margin: 0 0 12px; }`,
+    <app-data-table #t url="/employees" [filters]="filters()" [columns]="cols" [clickable]="true" (rowClick)="open($event)" emptyText="Aucun employé trouvé." />`,
 })
 export class Employees {
   readonly auth = inject(AuthStore);
@@ -124,12 +116,17 @@ export class Employees {
   private readonly table = viewChild.required<DataTable>('t');
   readonly label = label;
   readonly statuses = ['ACTIVE', 'SUSPENDED', 'NOTICE', 'EXITED'];
-  readonly status = signal('');
+  // ========== Filtres : statut (fixe), service et site (chargés depuis l'organisation) ==========
+  readonly filters = signal<TableFilter[]>([enumFilter('status', 'Statut', ['ACTIVE', 'SUSPENDED', 'NOTICE', 'EXITED'])]);
   readonly cols: Col[] = [
-    { key: 'employeeNumber', label: 'Matricule' }, { key: 'lastName', label: 'Nom' }, { key: 'firstName', label: 'Prénom' },
+    { key: 'name', label: 'Employé', type: 'avatar', fn: (r) => `${r.firstName} ${r.lastName}`, sub: 'employeeNumber', sort: 'lastName' },
     { key: 'assignment.department.name', label: 'Département' }, { key: 'assignment.position.title', label: 'Fonction' },
-    { key: 'hireDate', label: 'Embauche', type: 'date' }, { key: 'status', label: 'Statut', type: 'badge' },
+    { key: 'hireDate', label: 'Embauche', type: 'date', sort: 'hireDate' }, { key: 'status', label: 'Statut', type: 'badge' },
   ];
+  constructor() {
+    void Promise.all([opts(this.api, '/departments', (r) => r.name), opts(this.api, '/establishments', (r) => r.name)]).then(([dep, est]) =>
+      this.filters.update((f) => [...f, { param: 'departmentId', label: 'Service', options: dep }, { param: 'establishmentId', label: 'Site', options: est }])).catch(() => undefined);
+  }
   open(r: { id: string }) { void this.router.navigate(['/app/employees', r.id]); }
   export() {
     this.api.csv('/reports/employees.csv').subscribe({ next: (b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'employes.csv'; a.click(); URL.revokeObjectURL(a.href); }, error: (e) => this.notify.fail(e) });
@@ -296,23 +293,20 @@ export class EmployeeDetail {
 // ========== EN-04 : contrats (alertes d'expiration) ==========
 @Component({
   selector: 'app-contracts',
-  imports: [PageHeader, DataTable, MatSelectModule, MatFormFieldModule],
+  imports: [PageHeader, DataTable],
   template: `
     <app-page-header title="Contrats" subtitle="Suivi des contrats et des échéances" />
-    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f">
-      <mat-label>Échéance</mat-label>
-      <mat-select [value]="expiring()" (valueChange)="expiring.set($event)">
-        <mat-option value="">Tous les contrats</mat-option><mat-option value="30">Expirent sous 30 jours</mat-option><mat-option value="60">Expirent sous 60 jours</mat-option><mat-option value="90">Expirent sous 90 jours</mat-option>
-      </mat-select>
-    </mat-form-field>
-    <app-data-table url="/contracts" [params]="{ expiringInDays: expiring() }" [columns]="cols" [searchable]="false" [clickable]="true" (rowClick)="open($event)" emptyText="Aucun contrat." />`,
-  styles: `.f { width: 260px; margin: 0 0 12px; }`,
+    <app-data-table url="/contracts" [filters]="filters" [columns]="cols" [searchable]="false" [clickable]="true" (rowClick)="open($event)" emptyText="Aucun contrat." />`,
 })
 export class Contracts {
   private readonly router = inject(Router);
-  readonly expiring = signal('');
+  readonly filters: TableFilter[] = [
+    enumFilter('status', 'Statut', ['DRAFT', 'ACTIVE', 'EXPIRED', 'TERMINATED']),
+    { param: 'contractType', label: 'Type', options: ['CDI', 'CDD', 'STAGE', 'PRESTATION'].map((v) => ({ value: v, label: v })) },
+    { param: 'expiringInDays', label: 'Échéance', options: [30, 60, 90].map((v) => ({ value: String(v), label: `Sous ${v} jours` })) },
+  ];
   readonly cols: Col[] = [
-    { key: 'employee.employeeNumber', label: 'Matricule' }, { key: 'emp', label: 'Employé', type: 'fn', fn: (r) => `${r.employee.firstName} ${r.employee.lastName}` },
+    { key: 'emp', label: 'Employé', type: 'avatar', fn: (r) => `${r.employee.firstName} ${r.employee.lastName}`, sub: 'employee.employeeNumber' },
     { key: 'contractType', label: 'Type' }, { key: 'startDate', label: 'Début', type: 'date' }, { key: 'endDate', label: 'Fin', type: 'date' }, { key: 'effectiveStatus', label: 'Statut', type: 'badge' },
   ];
   open(r: { employeeId: string }) { void this.router.navigate(['/app/employees', r.employeeId]); }
