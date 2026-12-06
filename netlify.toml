@@ -1,0 +1,28 @@
+# ========== Déploiement Netlify de l'interface Averi ==========
+[build]
+  command = "npm ci && npx ng build"
+  publish = "dist/averiweb/browser"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# ========== Proxy /api vers l'API Render : l'interface et l'API partagent le même domaine, ce qui est indispensable
+# aux cookies SameSite=Strict (session, CSRF). "force" empêche le repli SPA de masquer les routes /api. ==========
+[[redirects]]
+  from = "/api/*"
+  to = "https://averi-es-back.onrender.com/api/:splat"
+  status = 200
+  force = true
+
+# ========== Application monopage : toute autre route renvoie index.html ==========
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "no-referrer"
