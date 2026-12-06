@@ -1,0 +1,3 @@
+{
+  "/api": { "target": "https://averi-es-back.onrender.com", "secure": true, "changeOrigin": true, "cookieDomainRewrite": "" }
+}

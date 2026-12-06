@@ -59,17 +59,24 @@ export interface NavItem { path: string; label: string; icon: string; perms?: st
       </mat-sidenav-content>
     </mat-sidenav-container>`,
   styles: `
-    .root { height: 100vh; }
-    .nav { width: 250px; background: var(--mat-sys-surface-container-low); }
-    .brand { padding: 20px 16px 12px; font: var(--mat-sys-title-large); display: flex; align-items: center; gap: 10px; }
-    .brand small { font-size: 11px; color: var(--mat-sys-on-surface-variant); margin-left: auto; }
-    .logo { background: var(--mat-sys-primary); color: var(--mat-sys-on-primary); width: 32px; height: 32px; border-radius: 8px; display: grid; place-items: center; font-weight: 700; }
-    .active { background: var(--mat-sys-secondary-container); }
-    .bar { position: sticky; top: 0; z-index: 2; background: var(--mat-sys-surface); border-bottom: 1px solid var(--mat-sys-outline-variant); }
+    .root { height: 100vh; background: #f4f6fb; }
+    /* ========== Menu latéral bleu marine (maquettes) ========== */
+    .nav { width: 256px; background: #0f1d3a; color: #cbd5e8; border-right: 0; border-radius: 0;
+      --mat-list-list-item-label-text-color: #cbd5e8; --mat-list-list-item-leading-icon-color: #8fa3c7;
+      --mat-list-list-item-hover-label-text-color: #fff; --mat-list-list-item-hover-leading-icon-color: #fff;
+      --mat-list-list-item-hover-state-layer-color: #fff; --mat-list-list-item-hover-state-layer-opacity: .08;
+      --mat-list-list-item-focus-state-layer-color: #fff; --mat-list-list-item-container-shape: 10px; }
+    .nav mat-nav-list { padding: 8px 12px; }
+    .brand { padding: 22px 20px 14px; font-size: 22px; font-weight: 700; color: #fff; display: flex; align-items: center; gap: 10px; letter-spacing: .3px; }
+    .brand small { font-size: 11px; font-weight: 500; color: #8fa3c7; margin-left: auto; text-transform: uppercase; letter-spacing: .6px; }
+    .logo { background: #2563eb; color: #fff; width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; font-weight: 800; box-shadow: 0 6px 16px rgba(37, 99, 235, .45); }
+    .active { background: #2563eb !important; --mat-list-list-item-label-text-color: #fff; --mat-list-list-item-leading-icon-color: #fff; }
+    .bar { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #e3e8f2; height: 64px; }
     .spacer { flex: 1; }
-    .company { font: var(--mat-sys-title-medium); }
-    .content { padding: 24px; max-width: 1280px; margin: 0 auto; }
+    .company { font: var(--mat-sys-title-medium); font-weight: 600; color: #0f1d3a; }
+    .content { padding: 28px; max-width: 1360px; margin: 0 auto; }
     .banner { background: #fff3d6; color: #7a4b00; padding: 10px 24px; }
+    mat-sidenav-content { background: #f4f6fb; }
     @media (max-width: 600px) { .content { padding: 12px; } .company { font-size: 14px; } }
   `,
 })

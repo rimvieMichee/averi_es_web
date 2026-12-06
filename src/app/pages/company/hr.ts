@@ -2,6 +2,7 @@ import { Component, inject, signal, viewChild } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -13,51 +14,86 @@ import { Col, DataTable } from '../../shared/data-table';
 import { Dialogs } from '../../shared/dialog.service';
 import { Field } from '../../shared/dialogs';
 import { Notify } from '../../shared/notify';
+import { BarChart, Donut, LineChart } from '../../shared/charts';
 import { Badge, Kpi, PageHeader, State } from '../../shared/ui';
 
 type Opt = { value: string; label: string };
 const opts = async (api: Api, path: string, lbl: (r: any) => string): Promise<Opt[]> =>
   (await firstValueFrom(api.get<Page<any>>(path, { pageSize: 100, active: 'true' }))).items.map((r) => ({ value: r.id, label: lbl(r) }));
 
-// ========== EN-01 : tableau de bord entreprise ==========
+// ========== EN-01 : tableau de bord entreprise (cartes, courbe d'effectif, répartition, activités, échéances) ==========
+type Dash = {
+  headcount: Record<string, number>; contractsExpiringIn30Days: number; pendingApprovals: number; pendingCorrections: number;
+  lastPeriod: { gross: string; net: string; paid: string; employerCost: string } | null;
+  headcountEvolution: { year: number; month: number; count: number }[]; byDepartment: { name: string; count: number }[];
+  recentActivity: { action: string; resourceType: string; result: string; createdAt: string }[];
+  upcomingDeadlines: { date: string; label: string }[];
+};
 @Component({
   selector: 'app-company-dashboard',
-  imports: [PageHeader, State, Kpi, DataTable, RouterLink],
+  imports: [PageHeader, State, DataTable, RouterLink, MatCardModule, MatIconModule, LineChart, Donut, BarChart],
   template: `
     <app-page-header title="Tableau de bord" [subtitle]="auth.companyName()" />
     <app-state [loading]="loading()" [error]="error()">
       @if (d(); as d) {
         <div class="kpis">
-          <app-kpi [value]="d.headcount['ACTIVE'] ?? 0" label="Employés actifs" />
-          <app-kpi [value]="d.contractsExpiringIn30Days" label="Contrats expirant sous 30 j" />
-          <app-kpi [value]="d.pendingApprovals" label="Paies à approuver" />
-          <app-kpi [value]="d.pendingCorrections" label="Corrections en attente" />
-          @if (d.lastPeriod; as p) {
-            <app-kpi [value]="fcfa(p.gross)" label="Masse brute (dernière période)" />
-            <app-kpi [value]="fcfa(p.net)" label="Net à payer" />
-            <app-kpi [value]="fcfa(p.paid)" label="Déjà payé" />
-          }
+          <div class="kpi"><span class="ic b"><mat-icon>groups</mat-icon></span><div><span class="v">{{ total(d) }}</span><span class="l">Effectif total</span></div></div>
+          <div class="kpi"><span class="ic g"><mat-icon>how_to_reg</mat-icon></span><div><span class="v">{{ d.headcount['ACTIVE'] ?? 0 }}</span><span class="l">En poste</span></div></div>
+          <div class="kpi"><span class="ic o"><mat-icon>event_busy</mat-icon></span><div><span class="v">{{ d.contractsExpiringIn30Days }}</span><span class="l">Contrats expirant sous 30 j</span></div></div>
+          <div class="kpi"><span class="ic p"><mat-icon>payments</mat-icon></span><div><span class="v">{{ d.lastPeriod ? fcfa(d.lastPeriod.gross) : '—' }}</span><span class="l">Masse salariale brute</span></div></div>
+        </div>
+        <div class="grid2">
+          <mat-card><h3>Évolution des effectifs <small>12 derniers mois</small></h3><app-line-chart [data]="evolution(d)" title="Évolution des effectifs" /></mat-card>
+          <mat-card><h3>Répartition du personnel <small>par service</small></h3><app-donut [data]="d.byDepartment" title="Répartition par service" /></mat-card>
+        </div>
+        <div class="grid2">
+          <mat-card><h3>Activités récentes</h3>
+            @for (a of d.recentActivity; track $index) { <div class="row"><mat-icon>{{ a.result === 'SUCCESS' ? 'check_circle' : 'error' }}</mat-icon><span>{{ a.action }} <small>· {{ a.resourceType }}</small></span><small class="r">{{ dateFr(a.createdAt) }}</small></div> }
+            @empty { <p class="muted">Aucune activité pour l'instant.</p> }
+          </mat-card>
+          <mat-card><h3>Prochaines échéances</h3>
+            @for (x of d.upcomingDeadlines; track $index) { <div class="row"><mat-icon>event</mat-icon><span>{{ x.label }}</span><small class="r">{{ dateFr(x.date) }}</small></div> }
+            @empty { <p class="muted">Aucune échéance dans les 90 prochains jours.</p> }
+            @if (d.pendingApprovals || d.pendingCorrections) { <div class="row"><mat-icon>pending_actions</mat-icon><span>{{ d.pendingApprovals }} paie(s) à approuver · {{ d.pendingCorrections }} correction(s)</span></div> }
+          </mat-card>
         </div>
         @if (!d.lastPeriod) { <p class="muted">Aucune période de paie pour l'instant. <a routerLink="/app/payroll">Créer une période</a></p> }
       }
     </app-state>
     @if (auth.can('payroll.read')) {
+      @if (mass().length) { <mat-card class="mass"><h3>Masse salariale nette par période</h3><app-bar-chart [data]="mass()" title="Masse salariale" /></mat-card> }
       <h2>Masse salariale par période</h2>
       <app-data-table url="/reports/payroll-mass" [columns]="cols" [searchable]="false" emptyText="Aucune période." />
     }`,
-  styles: `.kpis { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; } .muted { color: var(--mat-sys-on-surface-variant); }`,
+  styles: `
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .kpi { background: #fff; border-radius: 16px; padding: 18px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 3px rgba(15,29,58,.08); }
+    .kpi div { display: flex; flex-direction: column; } .v { font-size: 24px; font-weight: 700; color: #0f1d3a; } .l { color: #64748b; font-size: 13px; }
+    .ic { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; } .b { background: #e0e9ff; color: #2563eb; } .g { background: #dcfce7; color: #16a34a; } .o { background: #fff1d6; color: #d97706; } .p { background: #ede4ff; color: #7c3aed; }
+    .grid2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; margin-bottom: 16px; } @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+    mat-card { padding: 18px; background: #fff; } h3 { margin: 0 0 12px; font-size: 16px; color: #0f1d3a; } h3 small { color: #64748b; font-weight: 400; margin-left: 6px; }
+    .row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #eef2f9; font-size: 14px; } .row:last-child { border: 0; } .row mat-icon { color: #2563eb; font-size: 20px; width: 20px; height: 20px; }
+    .r { margin-left: auto; color: #64748b; white-space: nowrap; } .muted { color: #64748b; } .mass { margin-top: 8px; }
+  `,
 })
 export class CompanyDashboard {
   readonly auth = inject(AuthStore);
   private readonly api = inject(Api);
-  readonly fcfa = fcfa;
+  readonly fcfa = fcfa; readonly dateFr = dateFr;
   readonly loading = signal(true); readonly error = signal<string | null>(null);
-  readonly d = signal<{ headcount: Record<string, number>; contractsExpiringIn30Days: number; pendingApprovals: number; pendingCorrections: number; lastPeriod: { gross: string; net: string; paid: string } | null } | null>(null);
+  readonly d = signal<Dash | null>(null);
+  readonly mass = signal<{ label: string; value: number }[]>([]);
   readonly cols: Col[] = [
     { key: 'p', label: 'Période', type: 'fn', fn: (r) => `${String(r.month).padStart(2, '0')}/${r.year}` }, { key: 'status', label: 'Statut', type: 'badge' },
     { key: 'employees', label: 'Employés' }, { key: 'gross', label: 'Brut', type: 'money', align: 'right' }, { key: 'net', label: 'Net', type: 'money', align: 'right' }, { key: 'employerCost', label: 'Coût employeur', type: 'money', align: 'right' },
   ];
-  constructor() { this.api.get<ReturnType<typeof this.d>>('/reports/dashboard').subscribe({ next: (r) => { this.d.set(r); this.loading.set(false); }, error: (e) => { this.error.set(errorMessage(e)); this.loading.set(false); } }); }
+  private static readonly MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  total(d: Dash) { return Object.values(d.headcount).reduce((n, v) => n + v, 0); }
+  evolution(d: Dash) { return d.headcountEvolution.map((e) => ({ label: CompanyDashboard.MOIS[e.month - 1], value: e.count })); }
+  constructor() {
+    this.api.get<Dash>('/reports/dashboard').subscribe({ next: (r) => { this.d.set(r); this.loading.set(false); }, error: (e) => { this.error.set(errorMessage(e)); this.loading.set(false); } });
+    if (this.auth.can('payroll.read')) this.api.get<any[]>('/reports/payroll-mass').subscribe({ next: (r) => this.mass.set([...r].reverse().filter((p) => Number(p.net) > 0).map((p) => ({ label: `${CompanyDashboard.MOIS[p.month - 1]} ${String(p.year).slice(2)}`, value: Number(p.net) }))), error: () => undefined });
+  }
 }
 
 // ========== EN-02 : liste des employés + création ==========
