@@ -25,3 +25,8 @@ body {
   margin: 0;
   height: 100%;
 }
+
+/* ========== Styles globaux : notification d'erreur, sections ========== */
+.snack-error { --mat-snack-bar-container-color: #8a1c1c; --mat-snack-bar-supporting-text-color: #fff; --mat-snack-bar-button-color: #fff; }
+h2 { font: var(--mat-sys-title-large); margin: 24px 0 12px; }
+* { box-sizing: border-box; }
