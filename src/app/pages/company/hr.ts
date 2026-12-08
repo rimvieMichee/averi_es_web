@@ -9,7 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { firstValueFrom } from 'rxjs';
 import { Api, errorMessage, Page } from '../../core/api';
 import { AuthStore } from '../../core/auth';
-import { dateFr, fcfa, label } from '../../core/format';
+import { actionLabel, dateFr, fcfa, label } from '../../core/format';
 import { Col, DataTable, TableFilter, enumFilter } from '../../shared/data-table';
 import { Dialogs } from '../../shared/dialog.service';
 import { Field } from '../../shared/dialogs';
@@ -48,7 +48,7 @@ type Dash = {
         </div>
         <div class="grid2">
           <mat-card><h3>Activités récentes</h3>
-            @for (a of d.recentActivity; track $index) { <div class="row"><mat-icon>{{ a.result === 'SUCCESS' ? 'check_circle' : 'error' }}</mat-icon><span>{{ a.action }} <small>· {{ a.resourceType }}</small></span><small class="r">{{ dateFr(a.createdAt) }}</small></div> }
+            @for (a of d.recentActivity; track $index) { <div class="row"><mat-icon>{{ a.result === 'SUCCESS' ? 'check_circle' : 'error' }}</mat-icon><span>{{ actionLabel(a.action) }}</span><small class="r">{{ dateFr(a.createdAt) }}</small></div> }
             @empty { <p class="muted">Aucune activité pour l'instant.</p> }
           </mat-card>
           <mat-card><h3>Prochaines échéances</h3>
@@ -79,7 +79,7 @@ type Dash = {
 export class CompanyDashboard {
   readonly auth = inject(AuthStore);
   private readonly api = inject(Api);
-  readonly fcfa = fcfa; readonly dateFr = dateFr;
+  readonly fcfa = fcfa; readonly dateFr = dateFr; readonly actionLabel = actionLabel;
   readonly loading = signal(true); readonly error = signal<string | null>(null);
   readonly d = signal<Dash | null>(null);
   readonly mass = signal<{ label: string; value: number }[]>([]);

@@ -33,3 +33,12 @@ export function badgeTone(status: string): 'ok' | 'warn' | 'bad' | 'info' | 'mut
   if (['CALCULATED', 'DRAFT'].includes(status)) return 'info';
   return 'muted';
 }
+
+// ========== Journal d'audit : code technique « ressource.action » rendu lisible ==========
+const RESOURCES: Record<string, string> = { auth: 'Session', employee: 'Employé', employees: 'Employé', contract: 'Contrat', payroll: 'Paie', payment: 'Paiement', payslip: 'Bulletin', document: 'Document', user: 'Utilisateur', users: 'Utilisateur', company: 'Entreprise', settings: 'Paramètres', subscription: 'Abonnement', invoice: 'Facture', salary: 'Rémunération', department: 'Service', establishment: 'Établissement', position: 'Fonction', correction: 'Correction' };
+const VERBS: Record<string, string> = { login: 'connexion', logout: 'déconnexion', create: 'création', update: 'modification', delete: 'suppression', submit: 'soumission', approve: 'approbation', reject: 'rejet', calculate: 'calcul', publish: 'publication', reverse: 'annulation', record: 'enregistrement', upload: 'envoi', download: 'téléchargement', close: 'clôture', suspend: 'suspension', invite: 'invitation' };
+export function actionLabel(code: string): string {
+  const [res = '', ...rest] = code.split('.');
+  const verb = rest.join(' ');
+  return `${RESOURCES[res] ?? res} · ${VERBS[verb] ?? verb.replace(/[_-]/g, ' ')}`;
+}

@@ -114,13 +114,13 @@ export class FrPaginatorIntl extends MatPaginatorIntl {
   styles: `
     :host { display: block; }
     .card { background: #fff; border-radius: 18px; box-shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 8px 24px rgba(15, 23, 42, .04); overflow: hidden; animation: rise .4s ease both; }
-    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 16px 18px; border-bottom: 1px solid #eef1f6; }
-    .search { display: flex; align-items: center; gap: 8px; background: #f3f5fa; border-radius: 12px; padding: 0 12px; height: 42px; min-width: min(300px, 100%); flex: 1 1 260px; max-width: 380px; transition: box-shadow .2s, background .2s; }
-    .search:focus-within { background: #fff; box-shadow: 0 0 0 2px #4f46e5; }
-    .search mat-icon { color: #94a3b8; } .search input { border: 0; outline: 0; background: transparent; flex: 1; font: inherit; color: #0f172a; min-width: 0; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #eef1f6; font-size: 13px; }
+    .search { display: flex; align-items: center; gap: 8px; background: #fff; border: 1px solid #e6e9f2; border-radius: 9px; padding: 0 10px; height: 34px; width: min(260px, 100%); transition: box-shadow .2s, border-color .2s; }
+    .search:focus-within { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, .12); }
+    .search > mat-icon { color: #94a3b8; font-size: 17px; width: 17px; height: 17px; flex: none; } .search input { border: 0; outline: 0; background: transparent; flex: 1; font: inherit; font-size: 13px; color: #0f172a; min-width: 0; }
     .clear { border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; padding: 0; color: #94a3b8; } .clear mat-icon { font-size: 18px; width: 18px; height: 18px; }
-    .sel { display: flex; align-items: center; gap: 6px; background: #f3f5fa; border-radius: 12px; padding: 0 6px 0 12px; height: 42px; font-size: 13px; color: #64748b; transition: background .2s; }
-    .sel.on { background: #eef0ff; color: #4f46e5; } .sel select { border: 0; background: transparent; font: inherit; color: #0f172a; height: 38px; outline: 0; cursor: pointer; max-width: 170px; }
+    .sel { display: flex; align-items: center; gap: 4px; background: #fff; border: 1px solid #e6e9f2; border-radius: 9px; padding: 0 4px 0 10px; height: 34px; font-size: 13px; color: #64748b; transition: background .2s; }
+    .sel.on { background: #eef0ff; color: #4f46e5; } .sel select { border: 0; background: transparent; font: inherit; color: #0f172a; font-size: 13px; height: 30px; outline: 0; cursor: pointer; max-width: 170px; }
     .reset { border: 0; background: transparent; color: #4f46e5; font: inherit; font-size: 13px; cursor: pointer; display: flex; align-items: center; gap: 4px; border-radius: 10px; padding: 8px; } .reset:hover { background: #eef0ff; } .reset mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .count { margin-left: auto; color: #94a3b8; font-size: 13px; }
     .scroll { overflow-x: auto; transition: opacity .2s; } .scroll.busy { opacity: .55; pointer-events: none; }
