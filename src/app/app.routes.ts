@@ -51,7 +51,7 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shells').then((m) => m.MeShell),
     children: [
       { path: '', loadComponent: () => import('./pages/me/me').then((m) => m.MeHome), title: 'Mon espace — Averi' },
-      { path: 'meeting', loadComponent: () => import('./pages/me/meeting').then((m) => m.MeMeeting), title: 'Réunion — Averi' },
+      { path: 'meeting', loadComponent: () => import('./pages/me/meeting').then((m) => m.MeMeeting), title: 'Réunion — Averi', canDeactivate: [(page: { canLeave(): boolean | Promise<boolean> }) => page.canLeave()] },
       { path: 'payslips', loadComponent: () => import('./pages/me/me').then((m) => m.MePayslips), title: 'Mes bulletins — Averi' },
       { path: 'payments', loadComponent: () => import('./pages/me/me').then((m) => m.MePayments), title: 'Mes paiements — Averi' },
       { path: 'documents', loadComponent: () => import('./pages/me/me').then((m) => m.MeDocuments), title: 'Mes documents — Averi' },
