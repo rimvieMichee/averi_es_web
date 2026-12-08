@@ -59,3 +59,13 @@ h2 { font-size: 18px; font-weight: 700; color: #0f172a; letter-spacing: -.01em; 
 a { color: #4f46e5; }
 ::-webkit-scrollbar { width: 10px; height: 10px; } ::-webkit-scrollbar-thumb { background: #d5dbe8; border-radius: 10px; border: 2px solid transparent; background-clip: content-box; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .001ms !important; transition-duration: .001ms !important; } }
+
+/* ========== Tiroir de formulaire à droite ========== */
+.av-drawer .mat-mdc-dialog-surface { --mat-dialog-container-shape: 18px 0 0 18px; border-radius: 18px 0 0 18px !important; background: #fff; box-shadow: -24px 0 60px rgba(15, 23, 42, .18); }
+.cdk-overlay-pane.av-drawer { animation: av-slide-in .32s cubic-bezier(.2, .8, .2, 1) both; }
+.cdk-overlay-pane.av-drawer .mat-mdc-dialog-surface { animation: none; }
+.cdk-overlay-pane.av-drawer-out { animation: av-slide-out .2s ease-in both; }
+@keyframes av-slide-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes av-slide-out { from { transform: none; } to { transform: translateX(100%); } }
+.mat-mdc-select-panel { border-radius: 12px !important; background: #fff !important; box-shadow: 0 16px 40px rgba(15, 23, 42, .16) !important; }
+@media (max-width: 600px) { .av-drawer .mat-mdc-dialog-surface { border-radius: 0 !important; } }
