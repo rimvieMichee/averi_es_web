@@ -14,6 +14,10 @@ export class Dialogs {
       enterAnimationDuration: '0ms', exitAnimationDuration: '0ms',
     }).afterClosed()));
   }
+  // ========== Simple information à acquitter : un seul bouton ==========
+  async inform(title: string, message: string, confirm: string): Promise<void> {
+    await firstValueFrom(this.dialog.open(ConfirmDialog, { data: { title, message, confirm, single: true }, disableClose: true }).afterClosed());
+  }
   async confirm(title: string, message: string, confirm?: string): Promise<boolean> {
     return !!(await firstValueFrom(this.dialog.open(ConfirmDialog, { data: { title, message, confirm } }).afterClosed()));
   }

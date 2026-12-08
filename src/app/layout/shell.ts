@@ -9,6 +9,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { filter, map } from 'rxjs';
 import { Api } from '../core/api';
 import { AuthStore } from '../core/auth';
+import { SiteStore } from '../core/site';
 
 export interface NavItem { path: string; label: string; icon: string; perms?: string[]; anyPerms?: string[]; group?: string }
 
@@ -40,6 +41,15 @@ export interface NavItem { path: string; label: string; icon: string; perms?: st
           @if (mobile()) { <button class="ib" type="button" (click)="open.set(!open())" aria-label="Ouvrir le menu"><mat-icon>menu</mat-icon></button> }
           <div class="crumb"><span>{{ space() }}</span><mat-icon>chevron_right</mat-icon><b>{{ current() }}</b></div>
           <span class="spacer"></span>
+          @if (sites().length > 1) {
+            <label class="site" [class.on]="!!site.id()">
+              <mat-icon>location_on</mat-icon>
+              <select [ngModel]="site.id()" (ngModelChange)="site.select($event)" aria-label="Établissement affiché">
+                <option value="">Tous les sites</option>
+                @for (s of sites(); track s.id) { <option [value]="s.id">{{ s.name }}</option> }
+              </select>
+            </label>
+          }
           <div class="gs" (focusout)="closeSoon()">
             <mat-icon>search</mat-icon>
             <input #gsInput [ngModel]="q()" (ngModelChange)="q.set($event); gsOpen.set(true)" (focus)="gsOpen.set(true)" (keydown.enter)="goFirst()" (keydown.escape)="gsOpen.set(false)" placeholder="Rechercher un écran" aria-label="Recherche rapide" />
@@ -67,7 +77,11 @@ export interface NavItem { path: string; label: string; icon: string; perms?: st
         @if (auth.isReadOnly()) {
           <div class="banner" role="status">Compte en lecture seule : l'abonnement est expiré ou l'entreprise est suspendue. Contactez l'administrateur de la plateforme.</div>
         }
-        <main class="content" [attr.data-r]="rk()"><router-outlet /></main>
+        @if (site.id() && siteName()) {
+          <div class="filtered" role="status"><mat-icon>filter_alt</mat-icon> Affichage limité à <b>{{ siteName() }}</b>. La paie reste préparée et approuvée pour toute l'entreprise.</div>
+        }
+        <!-- ========== Changer de site recrée la page courante pour recharger ses données ========== -->
+        <main class="content" [attr.data-r]="rk()">@for (key of [site.id()]; track key) { <router-outlet /> }</main>
       </mat-sidenav-content>
     </mat-sidenav-container>`,
   styles: `
@@ -109,6 +123,9 @@ export interface NavItem { path: string; label: string; icon: string; perms?: st
     /* ========== Contenu : occupe toute la largeur disponible ========== */
     .content { display: block; width: 100%; padding: 24px; }
     .banner { background: #fef3c7; color: #92400e; padding: 10px 24px; }
+    .site { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 6px 0 10px; border: 1px solid #e6e9f2; border-radius: 9px; background: #fff; } .site.on { border-color: #4f46e5; background: #eef0ff; }
+    .site mat-icon { font-size: 17px; width: 17px; height: 17px; color: #4f46e5; } .site select { border: 0; outline: 0; background: transparent; font: inherit; font-weight: 600; color: #0f172a; max-width: 220px; cursor: pointer; }
+    .filtered { display: flex; align-items: center; gap: 6px; padding: 8px 24px; background: #eef0ff; color: #3730a3; font-size: 13px; } .filtered mat-icon { font-size: 16px; width: 16px; height: 16px; }
     @keyframes pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
     @media (max-width: 900px) { .bar { padding: 0 12px; } .un, .crumb, kbd { display: none; } .gs, .gs:focus-within { width: auto; flex: 1; } .spacer { display: none; } }
     @media (max-width: 600px) { .content { padding: 14px; } }
@@ -136,11 +153,17 @@ export class Shell {
   readonly results = computed(() => { const t = this.q().trim().toLowerCase(); return t ? this.visible().filter((i) => i.label.toLowerCase().includes(t)).slice(0, 6) : this.visible().slice(0, 6); });
   readonly initials = computed(() => this.auth.fullName().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join(''));
   readonly unread = signal(0);
+  readonly site = inject(SiteStore);
+  readonly sites = signal<{ id: string; name: string }[]>([]);
+  readonly siteName = computed(() => this.sites().find((s) => s.id === this.site.id())?.name ?? '');
   readonly mobile = toSignal(inject(BreakpointObserver).observe('(max-width: 900px)').pipe(map((r) => r.matches)), { initialValue: false });
   readonly visible = computed(() => this.items().filter((i) => (!i.perms || this.auth.can(...i.perms)) && (!i.anyPerms || this.auth.canAny(...i.anyPerms))));
   readonly otherCompanies = computed(() => (this.auth.me()?.memberships ?? []).filter((m) => m.companyId !== this.auth.me()?.companyId));
 
   constructor() {
+    if (!this.auth.isPlatform() && this.auth.canAny('employees.read', 'organization.manage')) {
+      this.api.get<{ items: { id: string; name: string }[] }>('/establishments', { pageSize: 100, active: 'true' }).subscribe({ next: (r) => this.sites.set(r.items), error: () => undefined });
+    }
     if (!this.auth.isPlatform()) this.api.get<{ unread: number }>('/notifications', { pageSize: 1 }).subscribe({ next: (r) => this.unread.set(r.unread ?? 0), error: () => undefined });
   }
   closeSoon() { setTimeout(() => this.gsOpen.set(false), 150); }

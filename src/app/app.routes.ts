@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard, companyGuard, homeGuard, permissionGuard, platformGuard } from './core/guards';
+import { authGuard, companyGuard, homeGuard, permissionGuard, platformGuard, signedInGuard } from './core/guards';
 
 // ========== Routes : chargement différé par espace ; gardes par rôle puis par permission ==========
 export const routes: Routes = [
@@ -7,6 +7,7 @@ export const routes: Routes = [
   { path: 'forgot', loadComponent: () => import('./pages/auth').then((m) => m.Forgot), title: 'Mot de passe oublié — Averi' },
   { path: 'reset', loadComponent: () => import('./pages/auth').then((m) => m.TokenPage), title: 'Nouveau mot de passe — Averi' },
   { path: 'invitation', loadComponent: () => import('./pages/auth').then((m) => m.TokenPage), title: 'Activation du compte — Averi' },
+  { path: 'change-password', canActivate: [signedInGuard], loadComponent: () => import('./pages/auth').then((m) => m.ChangePassword), title: 'Changer le mot de passe — Averi' },
   { path: 'choose-company', canActivate: [authGuard], loadComponent: () => import('./pages/auth').then((m) => m.ChooseCompany) },
   { path: 'forbidden', loadComponent: () => import('./pages/auth').then((m) => m.Forbidden) },
   { path: '', pathMatch: 'full', canActivate: [homeGuard], children: [] },

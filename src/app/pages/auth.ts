@@ -203,6 +203,51 @@ export class TokenPage {
   }
 }
 
+// ========== Changement de mot de passe imposé à la première connexion (accès créé par un administrateur) ==========
+@Component({
+  selector: 'app-change-password',
+  imports: [FormsModule, MatCardModule, MatButtonModule, MatIconModule],
+  template: `
+    <div class="wrap"><mat-card>
+      <h1>Choisissez votre mot de passe</h1>
+      <p>Pour votre sécurité, remplacez le mot de passe provisoire avant de continuer.</p>
+      <form (ngSubmit)="submit()">
+        @for (c of fields; track c.name) {
+          <div class="f"><label [for]="c.name">{{ c.label }}</label><div class="in"><mat-icon>{{ c.icon }}</mat-icon>
+            <input [id]="c.name" [type]="show() ? 'text' : 'password'" [name]="c.name" [(ngModel)]="model[c.name]" required [autocomplete]="c.auto" />
+            @if (c.name === 'current') { <button class="eye" type="button" (click)="show.set(!show())" aria-label="Afficher ou masquer les mots de passe"><mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon></button> }
+          </div></div>
+        }
+        <p style="font-size:12px">12 caractères minimum, avec au moins 3 types parmi : minuscule, majuscule, chiffre, symbole.</p>
+        @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
+        <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Enregistrement…' : 'Enregistrer et continuer' }}</button>
+        <button mat-button type="button" (click)="out()">Se déconnecter</button>
+      </form>
+    </mat-card></div>`,
+  styles: STYLES,
+})
+export class ChangePassword {
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
+  readonly fields = [
+    { name: 'current', label: 'Mot de passe provisoire', icon: 'key', auto: 'current-password' },
+    { name: 'next', label: 'Nouveau mot de passe', icon: 'lock', auto: 'new-password' },
+    { name: 'confirm', label: 'Confirmer le nouveau mot de passe', icon: 'lock', auto: 'new-password' },
+  ];
+  model: Record<string, string> = { current: '', next: '', confirm: '' };
+  readonly show = signal(false); readonly busy = signal(false); readonly error = signal<string | null>(null);
+  async submit() {
+    const { current, next, confirm } = this.model as { current: string; next: string; confirm: string };
+    if (!current || !next) { this.error.set('Veuillez remplir tous les champs.'); return; }
+    if (next !== confirm) { this.error.set('Les deux nouveaux mots de passe ne correspondent pas.'); return; }
+    this.busy.set(true); this.error.set(null);
+    try { await this.auth.changePassword(current, next); await this.router.navigate(['/']); }
+    catch (e) { this.error.set(errorMessage(e)); }
+    finally { this.busy.set(false); }
+  }
+  async out() { await this.auth.logout(); await this.router.navigate(['/login']); }
+}
+
 @Component({
   selector: 'app-choose-company',
   imports: [MatCardModule, MatButtonModule],

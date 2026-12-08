@@ -8,6 +8,7 @@ import { dateFr, fcfa, label } from '../../core/format';
 import { Col, DataTable, TableFilter, enumFilter } from '../../shared/data-table';
 import { Dialogs } from '../../shared/dialog.service';
 import { BarChart, Donut } from '../../shared/charts';
+import { temporaryPassword } from '../../core/password';
 import { Notify } from '../../shared/notify';
 import { Badge, Kpi, PageHeader, State } from '../../shared/ui';
 
@@ -85,15 +86,16 @@ export class Companies {
     const plans = await firstValueFrom(this.api.get<{ id: string; name: string; isActive: boolean }[]>('/platform/plans'));
     const ok = await this.dialogs.form({
       title: 'Nouvelle entreprise', submitLabel: 'Créer',
-      intro: 'Un abonnement, une facture et une invitation pour l\'administrateur seront créés.',
+      intro: 'Un abonnement, une facture et le compte administrateur seront créés. Notez l\'e-mail et le mot de passe provisoire avant de valider.',
       fields: [
         { name: 'name', label: 'Nom commercial', required: true }, { name: 'legalName', label: 'Raison sociale', required: true },
         { name: 'ifu', label: 'IFU' }, { name: 'contactEmail', label: 'E-mail de contact', type: 'email' },
         { name: 'planId', label: 'Forfait', type: 'select', required: true, options: plans.filter((p) => p.isActive).map((p) => ({ value: p.id, label: p.name })) },
         { name: 'adminFirstName', label: 'Administrateur : prénom', required: true }, { name: 'adminLastName', label: 'Administrateur : nom', required: true },
         { name: 'adminEmail', label: 'Administrateur : e-mail', type: 'email', required: true },
+        { name: 'adminPassword', label: 'Mot de passe provisoire', required: true, value: temporaryPassword(), hint: 'Notez-le : l\'administrateur devra le changer à sa première connexion.' },
       ],
-      submit: (v) => this.api.post('/platform/companies', { name: v['name'], legalName: v['legalName'], ifu: v['ifu'], contactEmail: v['contactEmail'], planId: v['planId'], admin: { firstName: v['adminFirstName'], lastName: v['adminLastName'], email: v['adminEmail'] } }),
+      submit: (v) => this.api.post('/platform/companies', { name: v['name'], legalName: v['legalName'], ifu: v['ifu'], contactEmail: v['contactEmail'], planId: v['planId'], admin: { firstName: v['adminFirstName'], lastName: v['adminLastName'], email: v['adminEmail'], temporaryPassword: v['adminPassword'] } }),
     });
     if (ok) { this.notify.ok('Entreprise créée'); this.table().reload(); }
   }
@@ -160,8 +162,8 @@ export class CompanyDetailPage {
     if (ok) { this.notify.ok('Statut mis à jour'); this.load(); }
   }
   async invite() {
-    const ok = await this.dialogs.form({ title: 'Inviter un administrateur', submitLabel: 'Inviter', fields: [{ name: 'firstName', label: 'Prénom', required: true }, { name: 'lastName', label: 'Nom', required: true }, { name: 'email', label: 'E-mail', type: 'email', required: true }], submit: (v) => this.api.post(`/platform/companies/${this.id}/admin`, v) });
-    if (ok) { this.notify.ok('Invitation envoyée'); this.load(); }
+    const ok = await this.dialogs.form({ title: 'Nouvel administrateur', submitLabel: 'Créer l\'accès', intro: 'Notez l\'e-mail et le mot de passe provisoire avant de valider.', fields: [{ name: 'firstName', label: 'Prénom', required: true }, { name: 'lastName', label: 'Nom', required: true }, { name: 'email', label: 'E-mail', type: 'email', required: true }, { name: 'temporaryPassword', label: 'Mot de passe provisoire', required: true, value: temporaryPassword() }], submit: (v) => this.api.post(`/platform/companies/${this.id}/admin`, v) });
+    if (ok) { this.notify.ok('Accès administrateur créé'); this.load(); }
   }
   async changePlan() {
     const plans = await firstValueFrom(this.api.get<{ id: string; name: string; isActive: boolean }[]>('/platform/plans'));

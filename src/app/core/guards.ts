@@ -6,8 +6,18 @@ async function ready(auth: AuthStore) { if (!auth.loaded()) await auth.load(); }
 
 export const authGuard: CanActivateFn = async () => {
   const auth = inject(AuthStore);
+  const router = inject(Router);
   await ready(auth);
-  return auth.isAuthenticated() ? true : inject(Router).createUrlTree(['/login']);
+  if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
+  // ========== Mot de passe provisoire : aucun autre écran tant qu'il n'est pas changé (le serveur l'impose aussi) ==========
+  return auth.me()!.mustChangePassword ? router.createUrlTree(['/change-password']) : true;
+};
+
+export const signedInGuard: CanActivateFn = async () => {
+  const auth = inject(AuthStore);
+  const router = inject(Router);
+  await ready(auth);
+  return auth.isAuthenticated() ? true : router.createUrlTree(['/login']);
 };
 
 // ========== Redirige vers l'espace adapté au profil ==========
@@ -16,6 +26,7 @@ export const homeGuard: CanActivateFn = async () => {
   const router = inject(Router);
   await ready(auth);
   if (!auth.isAuthenticated()) return router.createUrlTree(['/login']);
+  if (auth.me()!.mustChangePassword) return router.createUrlTree(['/change-password']);
   if (auth.isPlatform()) return router.createUrlTree(['/platform']);
   if (auth.needsCompany()) return router.createUrlTree(['/choose-company']);
   return router.createUrlTree([auth.isEmployeeOnly ? '/me' : '/app']);

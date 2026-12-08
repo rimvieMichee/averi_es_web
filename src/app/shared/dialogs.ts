@@ -162,10 +162,10 @@ export class FormDialog {
     <h2 mat-dialog-title>{{ data.title }}</h2>
     <mat-dialog-content>{{ data.message }}</mat-dialog-content>
     <mat-dialog-actions align="end">
-      <button mat-button mat-dialog-close>Annuler</button>
+      @if (!data.single) { <button mat-button mat-dialog-close>Annuler</button> }
       <button mat-flat-button [mat-dialog-close]="true">{{ data.confirm ?? 'Confirmer' }}</button>
     </mat-dialog-actions>`,
 })
 export class ConfirmDialog {
-  readonly data = inject<{ title: string; message: string; confirm?: string }>(MAT_DIALOG_DATA);
+  readonly data = inject<{ title: string; message: string; confirm?: string; single?: boolean }>(MAT_DIALOG_DATA);
 }

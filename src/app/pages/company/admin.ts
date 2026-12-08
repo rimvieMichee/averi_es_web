@@ -4,6 +4,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatTabsModule } from '@angular/material/tabs';
 import { firstValueFrom } from 'rxjs';
 import { Api, errorMessage } from '../../core/api';
+import { temporaryPassword } from '../../core/password';
 import { AuthStore } from '../../core/auth';
 import { label } from '../../core/format';
 import { Col, DataTable } from '../../shared/data-table';
@@ -18,7 +19,7 @@ import { PageHeader, State } from '../../shared/ui';
   imports: [PageHeader, DataTable, MatButtonModule, MatTabsModule],
   template: `
     <app-page-header title="Utilisateurs et rôles" subtitle="Accès à l'application, rôles et permissions">
-      @if (!auth.isReadOnly()) { <button mat-flat-button (click)="invite()">Inviter un utilisateur</button> }
+      @if (!auth.isReadOnly()) { <button mat-flat-button (click)="invite()">Nouvel utilisateur</button> }
     </app-page-header>
     <mat-tab-group>
       <mat-tab label="Utilisateurs"><div class="pad">
@@ -53,12 +54,20 @@ export class Users {
   private async loadRoles() { if (!this.roleOptions.length) this.roleOptions = (await firstValueFrom(this.api.get<any[]>('/roles'))).map((r) => ({ value: r.code, label: r.name })); return this.roleOptions; }
   async invite() {
     const options = await this.loadRoles();
+    let created = { email: '', password: '' };
     const ok = await this.dialogs.form({
-      title: 'Inviter un utilisateur', submitLabel: 'Inviter',
-      fields: [{ name: 'firstName', label: 'Prénom', required: true }, { name: 'lastName', label: 'Nom', required: true }, { name: 'email', label: 'E-mail', type: 'email', required: true }, { name: 'role', label: 'Rôle', type: 'select', required: true, options }],
-      submit: (v) => this.api.post('/users/invite', { firstName: v['firstName'], lastName: v['lastName'], email: v['email'], roleCodes: [v['role']] }),
+      title: 'Nouvel utilisateur', submitLabel: 'Créer l\'accès',
+      intro: 'La personne se connecte avec cet e-mail et ce mot de passe provisoire, puis doit en choisir un nouveau.',
+      fields: [{ name: 'firstName', label: 'Prénom', required: true }, { name: 'lastName', label: 'Nom', required: true }, { name: 'email', label: 'E-mail', type: 'email', required: true }, { name: 'role', label: 'Rôle', type: 'select', required: true, options },
+        { name: 'temporaryPassword', label: 'Mot de passe provisoire', required: true, value: temporaryPassword(), hint: '8 caractères minimum. Modifiable.' }],
+      submit: (v) => {
+        created = { email: String(v['email']), password: String(v['temporaryPassword']) };
+        return this.api.post('/users/invite', { firstName: v['firstName'], lastName: v['lastName'], email: v['email'], roleCodes: [v['role']], temporaryPassword: v['temporaryPassword'] });
+      },
     });
-    if (ok) { this.notify.ok('Invitation envoyée'); this.table().reload(); }
+    if (!ok) return;
+    this.table().reload();
+    await this.dialogs.inform('Accès créé', `À transmettre à la personne — E-mail : ${created.email} · Mot de passe provisoire : ${created.password} (il ne sera plus affiché).`, 'J\'ai noté');
   }
   async roles(r: { membershipId: string; roles: { code: string }[] }) {
     const options = await this.loadRoles();

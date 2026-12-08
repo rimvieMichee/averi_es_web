@@ -1,10 +1,12 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Api } from './api';
+import { SiteStore } from './site';
 
 export interface Me {
   user: { id: string; email: string; firstName: string; lastName: string };
   isSuperAdmin: boolean;
+  mustChangePassword: boolean;
   companyId: string | null;
   roles: string[];
   permissions: string[];
@@ -16,6 +18,7 @@ export interface Subscription { state: string; subscription?: { endsAt: string; 
 @Injectable({ providedIn: 'root' })
 export class AuthStore {
   private readonly api = inject(Api);
+  private readonly site = inject(SiteStore);
   readonly me = signal<Me | null>(null);
   readonly loaded = signal(false);
   readonly subscription = signal<Subscription | null>(null);
@@ -37,7 +40,9 @@ export class AuthStore {
 
   async load(): Promise<void> {
     try {
-      this.me.set(await firstValueFrom(this.api.get<Me>('/auth/me')));
+      const me = await firstValueFrom(this.api.get<Me>('/auth/me'));
+      this.site.restore(me.companyId);
+      this.me.set(me);
       await this.loadSubscription();
     } catch {
       this.me.set(null);
@@ -54,6 +59,10 @@ export class AuthStore {
     await firstValueFrom(this.api.post('/auth/login', { email, password }));
     await this.load();
   }
+  async changePassword(currentPassword: string, newPassword: string) {
+    await firstValueFrom(this.api.post('/auth/change-password', { currentPassword, newPassword }));
+    await this.load();
+  }
   async switchCompany(companyId: string) {
     await firstValueFrom(this.api.post('/auth/switch-company', { companyId }));
     await this.load();
@@ -63,7 +72,9 @@ export class AuthStore {
   }
   async logout() {
     try { await firstValueFrom(this.api.post('/auth/logout')); } catch { /* session déjà invalide */ }
+    // ========== La personne suivante sur ce navigateur ne doit pas hériter du site choisi ==========
+    this.site.select('');
     this.clear();
   }
-  clear() { this.me.set(null); this.subscription.set(null); }
+  clear() { this.me.set(null); this.subscription.set(null); this.site.restore(null); }
 }
