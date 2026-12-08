@@ -6,7 +6,8 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatSelectModule } from '@angular/material/select';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { firstValueFrom } from 'rxjs';
+import { firstValueFrom, tap } from 'rxjs';
+import { temporaryPassword } from '../../core/password';
 import { Api, errorMessage, Page } from '../../core/api';
 import { AuthStore } from '../../core/auth';
 import { actionLabel, dateFr, fcfa, label } from '../../core/format';
@@ -172,7 +173,7 @@ export class Employees {
           @if (auth.can('employees.update') && !auth.isReadOnly()) {
             <button mat-stroked-button (click)="edit()">Modifier</button>
             <button mat-stroked-button (click)="changeStatus()">Changer le statut</button>
-            @if (!e.hasPortalAccess && e.email) { <button mat-stroked-button (click)="invite()">Inviter à l'espace employé</button> }
+            @if (!e.hasPortalAccess && e.email && auth.can('employees.update')) { <button mat-stroked-button (click)="invite()">Créer l'accès employé</button> }
           }
           <a mat-button routerLink="/app/employees">Retour</a>
         </app-page-header>
@@ -259,8 +260,19 @@ export class EmployeeDetail {
     if (ok) { this.notify.ok('Statut mis à jour'); this.load(); }
   }
   async invite() {
-    if (!(await this.dialogs.confirm('Inviter à l\'espace employé', `Un e-mail d'invitation sera envoyé à ${this.e().email}.`, 'Inviter'))) return;
-    try { await firstValueFrom(this.api.post(`/employees/${this.id}/invite`)); this.notify.ok('Invitation envoyée'); this.load(); } catch (err) { this.notify.fail(err); }
+    let result = { email: '', passwordCreated: true };
+    let password = '';
+    const ok = await this.dialogs.form({
+      title: 'Accès à l\'espace employé', submitLabel: 'Créer l\'accès',
+      intro: `Identifiant : ${this.e().email}. La personne devra changer ce mot de passe à sa première connexion.`,
+      fields: [{ name: 'temporaryPassword', label: 'Mot de passe provisoire', required: true, value: temporaryPassword(), hint: '8 caractères minimum. Modifiable.' }],
+      submit: (v) => { password = String(v['temporaryPassword']); return this.api.post<typeof result>(`/employees/${this.id}/account`, v).pipe(tap((r) => (result = r))); },
+    });
+    if (!ok) return;
+    this.load();
+    await this.dialogs.inform('Accès créé', result.passwordCreated
+      ? `À transmettre — E-mail : ${result.email} · Mot de passe provisoire : ${password} (il ne sera plus affiché).`
+      : `${result.email} avait déjà un compte dans l'entreprise : l'espace employé y est ajouté, son mot de passe ne change pas.`, 'J\'ai noté');
   }
   async newContract() {
     const ok = await this.dialogs.form({

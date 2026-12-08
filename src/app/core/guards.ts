@@ -2,7 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthStore } from './auth';
 
-async function ready(auth: AuthStore) { if (!auth.loaded()) await auth.load(); }
+const ready = (auth: AuthStore) => auth.ready();
 
 export const authGuard: CanActivateFn = async () => {
   const auth = inject(AuthStore);
@@ -47,10 +47,13 @@ export const companyGuard: CanActivateFn = async () => {
 };
 
 // ========== Garde par permission (route.data.perms = toutes requises, anyPerms = au moins une) ==========
-export const permissionGuard: CanActivateFn = (route) => {
+export const permissionGuard: CanActivateFn = async (route) => {
   const auth = inject(AuthStore);
+  const router = inject(Router);
+  // ========== Les gardes d'une même route s'exécutent en parallèle : attendre le chargement de la session ==========
+  await ready(auth);
   const perms = (route.data['perms'] as string[] | undefined) ?? [];
   const any = (route.data['anyPerms'] as string[] | undefined) ?? [];
   const ok = auth.can(...perms) && (any.length === 0 || auth.canAny(...any));
-  return ok ? true : inject(Router).createUrlTree(['/forbidden']);
+  return ok ? true : router.createUrlTree(['/forbidden']);
 };

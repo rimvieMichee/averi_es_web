@@ -38,6 +38,13 @@ export class AuthStore {
   // ========== Un compte qui ne possède que self.read est dirigé vers l'espace employé ==========
   get isEmployeeOnly() { return this.can('self.read') && !this.canAny('employees.read', 'employees.read.limited', 'payroll.read', 'users.manage', 'reports.read', 'payments.read'); }
 
+  // ========== Plusieurs gardes peuvent attendre la session en même temps : un seul chargement ==========
+  private pending: Promise<void> | null = null;
+  ready(): Promise<void> {
+    if (this.loaded()) return Promise.resolve();
+    return (this.pending ??= this.load().finally(() => (this.pending = null)));
+  }
+
   async load(): Promise<void> {
     try {
       const me = await firstValueFrom(this.api.get<Me>('/auth/me'));

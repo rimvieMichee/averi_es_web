@@ -16,6 +16,7 @@ const COMPANY: NavItem[] = [
   { path: '/app/contracts', group: 'Personnel', label: 'Contrats', icon: 'description', perms: ['contracts.read'] },
   { path: '/app/organization', group: 'Personnel', label: 'Organisation', icon: 'account_tree', anyPerms: ['employees.read', 'organization.manage'] },
   { path: '/app/corrections', group: 'Personnel', label: 'Corrections', icon: 'edit_note', perms: ['employees.update'] },
+  { path: '/app/meetings', group: 'Personnel', label: 'Réunions', icon: 'event', perms: ['meetings.read'] },
   { path: '/app/payroll', group: 'Paie', label: 'Paie', icon: 'payments', perms: ['payroll.read'] },
   { path: '/app/payments', group: 'Paie', label: 'Paiements', icon: 'account_balance_wallet', perms: ['payments.read'] },
   { path: '/app/payslips', group: 'Paie', label: 'Bulletins', icon: 'receipt', perms: ['payslips.read'] },
@@ -25,6 +26,7 @@ const COMPANY: NavItem[] = [
 ];
 const ME: NavItem[] = [
   { path: '/me', label: 'Accueil', icon: 'home' },
+  { path: '/me/meeting', group: 'Mon dossier', label: 'Réunion', icon: 'event' },
   { path: '/me/payslips', group: 'Mon dossier', label: 'Mes bulletins', icon: 'receipt' },
   { path: '/me/payments', group: 'Mon dossier', label: 'Mes paiements', icon: 'account_balance_wallet' },
   { path: '/me/documents', group: 'Mon dossier', label: 'Mes documents', icon: 'folder' },

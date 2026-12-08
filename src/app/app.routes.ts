@@ -35,6 +35,7 @@ export const routes: Routes = [
       { path: 'contracts', canActivate: [permissionGuard], data: { perms: ['contracts.read'] }, loadComponent: () => import('./pages/company/hr').then((m) => m.Contracts), title: 'Contrats — Averi' },
       { path: 'organization', canActivate: [permissionGuard], data: { anyPerms: ['employees.read', 'organization.manage'] }, loadComponent: () => import('./pages/company/hr').then((m) => m.Organization), title: 'Organisation — Averi' },
       { path: 'corrections', canActivate: [permissionGuard], data: { perms: ['employees.update'] }, loadComponent: () => import('./pages/company/hr').then((m) => m.Corrections), title: 'Corrections — Averi' },
+      { path: 'meetings', canActivate: [permissionGuard], data: { perms: ['meetings.read'] }, loadComponent: () => import('./pages/company/meetings').then((m) => m.Meetings), title: 'Réunions — Averi' },
       { path: 'payroll', canActivate: [permissionGuard], data: { perms: ['payroll.read'] }, loadComponent: () => import('./pages/company/payroll').then((m) => m.PayrollList), title: 'Paie — Averi' },
       { path: 'payroll/:id', canActivate: [permissionGuard], data: { perms: ['payroll.read'] }, loadComponent: () => import('./pages/company/payroll').then((m) => m.PayrollDetail), title: 'Période de paie — Averi' },
       { path: 'payments', canActivate: [permissionGuard], data: { perms: ['payments.read'] }, loadComponent: () => import('./pages/company/finance').then((m) => m.Payments), title: 'Paiements — Averi' },
@@ -50,6 +51,7 @@ export const routes: Routes = [
     loadComponent: () => import('./layout/shells').then((m) => m.MeShell),
     children: [
       { path: '', loadComponent: () => import('./pages/me/me').then((m) => m.MeHome), title: 'Mon espace — Averi' },
+      { path: 'meeting', loadComponent: () => import('./pages/me/meeting').then((m) => m.MeMeeting), title: 'Réunion — Averi' },
       { path: 'payslips', loadComponent: () => import('./pages/me/me').then((m) => m.MePayslips), title: 'Mes bulletins — Averi' },
       { path: 'payments', loadComponent: () => import('./pages/me/me').then((m) => m.MePayments), title: 'Mes paiements — Averi' },
       { path: 'documents', loadComponent: () => import('./pages/me/me').then((m) => m.MeDocuments), title: 'Mes documents — Averi' },
