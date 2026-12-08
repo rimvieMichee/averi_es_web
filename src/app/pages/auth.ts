@@ -20,52 +20,73 @@ const STYLES = `
   .err { color: #8a1c1c; background: #fdecec; padding: 8px 12px; border-radius: 8px; } .ok { color: #14532d; background: #e6f6ec; padding: 8px 12px; border-radius: 8px; }
   a { color: #4f46e5; font-weight: 500; }
   button[type=submit] { height: 48px; font-size: 16px; --mat-button-filled-container-color: #4f46e5; --mat-button-filled-label-text-color: #fff; }
-  /* ========== Connexion : panneau de marque + formulaire ========== */
-  .split { width: min(960px, 100%); display: grid; grid-template-columns: 1.1fr 1fr; border-radius: 24px; overflow: hidden; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); background: #fff; }
-  .hero { color: #fff; padding: 48px 40px; display: flex; flex-direction: column; justify-content: space-between; gap: 32px; background: linear-gradient(160deg, #4f46e5 0%, #1e3a8a 60%, #0f1d3a 100%); }
-  .brand { display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 700; letter-spacing: .5px; }
-  .brand .logo { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: #4f46e5; display: grid; place-items: center; font-size: 24px; font-weight: 800; }
-  .hero h2 { font-size: 26px; line-height: 1.25; margin: 0 0 12px; font-weight: 700; }
-  .hero ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 14px; }
-  .hero li { display: flex; align-items: center; gap: 12px; opacity: .95; }
-  .hero li mat-icon { background: rgba(255, 255, 255, .16); border-radius: 10px; padding: 6px; box-sizing: content-box; }
-  .hero small { opacity: .7; }
-  .panel { padding: 48px 40px; display: flex; flex-direction: column; justify-content: center; }
-  .panel h1 { font-size: 26px; }
-  @media (max-width: 800px) { .split { grid-template-columns: 1fr; } .hero { padding: 28px 24px; } .hero ul, .hero h2 { display: none; } .panel { padding: 28px 24px; } }
+  /* ========== Connexion plein écran : photo et texte à gauche, formulaire à droite ========== */
+  .login { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; background: #fff; }
+  .visual { position: relative; overflow: hidden; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 40px 48px; }
+  .visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; animation: zoom 14s ease-out both; }
+  .visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, .45) 0%, rgba(15, 23, 42, 0) 28%, rgba(15, 23, 42, .15) 50%, rgba(15, 23, 42, .93) 100%); }
+  .visual > div { position: relative; z-index: 1; }
+  .brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+  .brand .logo { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, #6366f1, #4f46e5); display: grid; place-items: center; font-size: 22px; box-shadow: 0 8px 20px rgba(79, 70, 229, .45); }
+  .caption { max-width: 540px; animation: rise .7s .15s cubic-bezier(.2, .8, .2, 1) both; }
+  .caption h2 { color: #fff; font-size: 34px; line-height: 1.18; margin: 0 0 12px; font-weight: 800; letter-spacing: -.02em; }
+  .caption p { color: rgba(255, 255, 255, .86); font-size: 16px; line-height: 1.55; margin: 0 0 20px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips span { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(8px); }
+  .chips mat-icon { font-size: 17px; width: 17px; height: 17px; }
+  .side { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 32px; }
+  .box { width: min(400px, 100%); animation: rise .6s cubic-bezier(.2, .8, .2, 1) both; }
+  .box h1 { font-size: 30px; letter-spacing: -.02em; margin-bottom: 6px; }
+  .box p { margin-bottom: 28px; }
+  .box mat-form-field { margin-bottom: 4px; }
+  .box mat-icon[matPrefix] { color: #94a3b8; padding: 0 4px 0 12px; }
+  .row { display: flex; justify-content: flex-end; margin: -4px 0 18px; font-size: 14px; }
+  .legal { margin-top: 40px; color: #94a3b8; font-size: 12px; }
+  @keyframes zoom { from { transform: scale(1.08); } to { transform: scale(1); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @media (max-width: 900px) {
+    .login { grid-template-columns: 1fr; grid-template-rows: 260px 1fr; }
+    .visual { padding: 20px 24px; } .caption h2 { font-size: 22px; margin: 0; } .caption p, .chips { display: none; }
+    .side { justify-content: flex-start; padding: 32px 24px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .visual img, .caption, .box { animation: none; } }
 `;
 
 @Component({
   selector: 'app-login',
   imports: [FormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule, RouterLink],
   template: `
-    <div class="wrap"><div class="split">
-      <section class="hero" aria-hidden="true">
+    <div class="login">
+      <section class="visual">
+        <img src="imageconnexion.jpg" alt="Une équipe travaille ensemble autour d'un ordinateur portable" />
         <div class="brand"><span class="logo">A</span> Averi</div>
-        <div>
-          <h2>La gestion RH et la paie de votre entreprise, simplement.</h2>
-          <ul>
-            <li><mat-icon>groups</mat-icon> Dossiers du personnel et contrats centralisés</li>
-            <li><mat-icon>payments</mat-icon> Paie, bulletins et paiements des salaires</li>
-            <li><mat-icon>verified_user</mat-icon> Accès sécurisés et traçabilité complète</li>
-          </ul>
+        <div class="caption">
+          <h2>Vos équipes avancent, Averi s'occupe de la paie.</h2>
+          <p>Dossiers du personnel, contrats, bulletins et paiements des salaires réunis dans un seul espace sécurisé.</p>
+          <div class="chips">
+            <span><mat-icon>groups</mat-icon> Personnel</span>
+            <span><mat-icon>payments</mat-icon> Paie et bulletins</span>
+            <span><mat-icon>verified_user</mat-icon> Accès sécurisés</span>
+          </div>
         </div>
-        <small>© 2026 Averi · Burkina Faso</small>
       </section>
-      <section class="panel">
-        <h1>Bon retour 👋</h1><p>Connectez-vous à votre espace RH et paie.</p>
-        <form (ngSubmit)="submit()">
-          <mat-form-field appearance="outline"><mat-label>Adresse e-mail</mat-label><mat-icon matPrefix>mail</mat-icon><input matInput type="email" name="email" [(ngModel)]="email" required autocomplete="username" /></mat-form-field>
-          <mat-form-field appearance="outline"><mat-label>Mot de passe</mat-label><mat-icon matPrefix>lock</mat-icon>
-            <input matInput [type]="show() ? 'text' : 'password'" name="password" [(ngModel)]="password" required autocomplete="current-password" />
-            <button mat-icon-button matSuffix type="button" (click)="show.set(!show())" [attr.aria-label]="show() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"><mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon></button>
-          </mat-form-field>
-          @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
-          <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Connexion…' : 'Se connecter' }}</button>
-          <p style="margin-top:16px"><a routerLink="/forgot">Mot de passe oublié ?</a></p>
-        </form>
+      <section class="side">
+        <div class="box">
+          <h1>Connexion</h1><p>Accédez à votre espace RH et paie.</p>
+          <form (ngSubmit)="submit()">
+            <mat-form-field appearance="outline"><mat-label>Adresse e-mail</mat-label><mat-icon matPrefix>mail</mat-icon><input matInput type="email" name="email" [(ngModel)]="email" required autocomplete="username" /></mat-form-field>
+            <mat-form-field appearance="outline"><mat-label>Mot de passe</mat-label><mat-icon matPrefix>lock</mat-icon>
+              <input matInput [type]="show() ? 'text' : 'password'" name="password" [(ngModel)]="password" required autocomplete="current-password" />
+              <button mat-icon-button matSuffix type="button" (click)="show.set(!show())" [attr.aria-label]="show() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"><mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon></button>
+            </mat-form-field>
+            <div class="row"><a routerLink="/forgot">Mot de passe oublié ?</a></div>
+            @if (error()) { <p class="err" role="alert">{{ error() }}</p> }
+            <button mat-flat-button type="submit" [disabled]="busy()">{{ busy() ? 'Connexion…' : 'Se connecter' }}</button>
+          </form>
+        </div>
+        <small class="legal">© 2026 Averi · Burkina Faso</small>
       </section>
-    </div></div>`,
+    </div>`,
   styles: STYLES,
 })
 export class Login {
