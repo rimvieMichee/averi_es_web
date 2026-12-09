@@ -11,7 +11,9 @@ export interface Field {
   name: string; label: string;
   type?: 'text' | 'email' | 'password' | 'number' | 'date' | 'select' | 'textarea' | 'checkbox';
   options?: { value: string; label: string }[];
-  required?: boolean; hint?: string; value?: unknown;
+  required?: boolean; hint?: string; value?: unknown; wide?: boolean;
+  // ========== Liste : permet de préremplir d'autres champs au choix d'une valeur ==========
+  onChange?: (value: unknown, model: Record<string, unknown>) => void;
 }
 export interface FormDialogData {
   title: string; fields: Field[]; submitLabel?: string; intro?: string;
@@ -50,12 +52,12 @@ function iconFor(f: Field): string {
               <input type="checkbox" role="switch" [name]="fl.name" [(ngModel)]="model[fl.name]" /><i></i>
             </label>
           } @else {
-            <div class="f" [class.wide]="fl.type === 'textarea' || fl.type === 'email'">
+            <div class="f" [class.wide]="fl.wide || fl.type === 'textarea' || fl.type === 'email'">
               <label [for]="'fd-' + fl.name">{{ fl.label }}@if (fl.required) { <em aria-hidden="true">*</em> }</label>
               <div class="in" [class.area]="fl.type === 'textarea'" [class.bad]="invalid(f, fl.name)">
                 @switch (fl.type) {
                   @case ('select') {
-                    <mat-select [id]="'fd-' + fl.name" [name]="fl.name" [(ngModel)]="model[fl.name]" [required]="!!fl.required" placeholder="Choisir…" [aria-label]="fl.label">
+                    <mat-select [id]="'fd-' + fl.name" [name]="fl.name" [(ngModel)]="model[fl.name]" (selectionChange)="fl.onChange?.($event.value, model)" [required]="!!fl.required" placeholder="Choisir…" [aria-label]="fl.label">
                       @if (!fl.required) { <mat-option [value]="''">—</mat-option> }
                       @for (o of fl.options; track o.value) { <mat-option [value]="o.value">{{ o.label }}</mat-option> }
                     </mat-select>
