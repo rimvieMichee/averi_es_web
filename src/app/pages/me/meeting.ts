@@ -45,6 +45,8 @@ const copy = (items: Item[] | undefined) => (items?.length ? items.map((i) => ({
       }
 
       @if (entry(); as e) {
+        <div class="layout">
+        <div>
         @if (e.participation?.submittedAt; as sent) {
           <p class="sent" role="status"><mat-icon>send</mat-icon> Point envoyé le {{ dateTimeFr(sent) }}. Vous pouvez le modifier et le renvoyer jusqu'au jour de la réunion.</p>
         }
@@ -79,9 +81,33 @@ const copy = (items: Item[] | undefined) => (items?.length ? items.map((i) => ({
             }
           </footer>
         </section>
+        </div>
+
+        <aside>
+          <div class="info">
+            <h4><mat-icon>date_range</mat-icon> Périodes couvertes</h4>
+            <p><small>Activités</small>Du {{ range(e.meeting.activityFrom, e.meeting.activityTo) }}</p>
+            <p><small>Perspectives</small>Du {{ range(e.meeting.planFrom, e.meeting.planTo) }}</p>
+          </div>
+          <div class="info">
+            <h4><mat-icon>checklist</mat-icon> Avancement</h4>
+            <p class="count"><span>Activités rédigées</span><b>{{ filled(activities()) }}</b></p>
+            <p class="count"><span>Perspectives rédigées</span><b>{{ filled(plans()) }}</b></p>
+          </div>
+          <div class="info tip"><h4><mat-icon>lightbulb</mat-icon> Astuce</h4><p>Notez au fil de la semaine et enregistrez : votre brouillon reste privé jusqu'à l'envoi.</p></div>
+        </aside>
+        </div>
       }
     </app-state>`,
   styles: `
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; margin-top: 6px; }
+    aside { position: sticky; top: 16px; display: grid; gap: 14px; margin-top: 18px; }
+    .info { background: #fff; border: 1px solid #eef0f6; border-radius: 16px; padding: 16px 18px; box-shadow: 0 8px 24px rgba(15, 23, 42, .04); }
+    .info h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 13.5px; color: #0f172a; } .info h4 mat-icon { color: #4f46e5; font-size: 18px; width: 18px; height: 18px; }
+    .info p { margin: 0; padding: 6px 0; font-size: 13px; color: #334155; } .info small { display: block; color: #94a3b8; font-size: 11.5px; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; }
+    .count { display: flex; justify-content: space-between; } .count b { color: #4338ca; }
+    .tip { background: #f5f6ff; border-color: #e0e4ff; }
+    @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static; margin-top: 0; } }
     .hero { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 18px; color: #fff; background: linear-gradient(120deg, #4f46e5, #7c3aed); box-shadow: 0 14px 34px rgba(79, 70, 229, .25); }
     .hero small { opacity: .8; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; font-size: 11px; } .hero h2 { margin: 4px 0 0; color: #fff; font-size: 22px; } .hero h2::first-letter { text-transform: uppercase; }
     .hero.later { background: linear-gradient(120deg, #475569, #6366f1); }
@@ -151,6 +177,7 @@ export class MeMeeting {
   private keep() { if (this.selected()) this.forms.set(this.selected(), this.form()); }
   private form(): Report { return { activities: this.activities(), plans: this.plans() }; }
 
+  filled(items: Item[]) { return items.filter((i) => i.title.trim() && i.detail.trim()).length; }
   list() { return this.step() === 1 ? this.activities() : this.plans(); }
   private target() { return this.step() === 1 ? this.activities : this.plans; }
   add() { this.target().update((l) => [...l, blank()]); this.touch(); }

@@ -56,7 +56,7 @@ export const routes: Routes = [
       { path: 'payments', loadComponent: () => import('./pages/me/me').then((m) => m.MePayments), title: 'Mes paiements — Averi' },
       { path: 'documents', loadComponent: () => import('./pages/me/me').then((m) => m.MeDocuments), title: 'Mes documents — Averi' },
       { path: 'profile', loadComponent: () => import('./pages/me/me').then((m) => m.MeProfile), title: 'Mon profil — Averi' },
-      { path: 'notifications', loadComponent: () => import('./pages/company/admin').then((m) => m.Notifications), title: 'Notifications — Averi' },
+      { path: 'notifications', loadComponent: () => import('./pages/me/me').then((m) => m.MeNotifications), title: 'Notifications — Averi' },
     ],
   },
   { path: '**', loadComponent: () => import('./pages/auth').then((m) => m.NotFound) },
