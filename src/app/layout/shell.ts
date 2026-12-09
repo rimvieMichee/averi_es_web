@@ -92,7 +92,7 @@ export interface NavItem { path: string; label: string; icon: string; perms?: st
     .nav { width: 244px; background: #fff; border-right: 1px solid #eceff5; border-radius: 0; }
     .side { display: flex; flex-direction: column; height: 100%; }
     .brand { height: 60px; flex: none; padding: 0 20px; display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; color: #0f172a; letter-spacing: -.02em; }
-    .logo { width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; display: grid; place-items: center; font-size: 16px; box-shadow: 0 6px 14px rgba(79, 70, 229, .3); }
+    .logo { width: 32px; height: 32px; border-radius: 10px; background: #4f46e5; color: #fff; display: grid; place-items: center; font-size: 16px; box-shadow: 0 6px 14px rgba(79, 70, 229, .3); }
     nav { flex: 1; overflow-y: auto; padding: 4px 12px 12px; }
     .grp { margin: 16px 10px 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: #a3adc2; }
     .item { position: relative; display: flex; align-items: center; gap: 11px; height: 38px; padding: 0 10px; margin-bottom: 2px; border-radius: 10px; color: #475569; text-decoration: none; font-size: 13.5px; font-weight: 500; transition: background .15s, color .15s; }
@@ -118,7 +118,7 @@ export interface NavItem { path: string; label: string; icon: string; perms?: st
     .ib mat-icon { font-size: 18px; width: 18px; height: 18px; }
     .ib i { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #ef4444; color: #fff; font: 700 10px/16px sans-serif; font-style: normal; }
     .user { display: flex; align-items: center; gap: 8px; height: 38px; padding: 0 6px 0 4px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font: inherit; } .user:hover { background: #f4f5fb; }
-    .ava { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 11px; }
+    .ava { width: 30px; height: 30px; border-radius: 50%; background: #4f46e5; color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 11px; }
     .un { font-size: 13px; font-weight: 600; color: #0f172a; white-space: nowrap; } .user mat-icon { font-size: 17px; width: 17px; height: 17px; color: #94a3b8; }
     /* ========== Contenu : occupe toute la largeur disponible ========== */
     .content { display: block; width: 100%; padding: 24px; }

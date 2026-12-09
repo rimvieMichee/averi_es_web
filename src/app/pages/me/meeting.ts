@@ -108,9 +108,9 @@ const copy = (items: Item[] | undefined) => (items?.length ? items.map((i) => ({
     .count { display: flex; justify-content: space-between; } .count b { color: #4338ca; }
     .tip { background: #f5f6ff; border-color: #e0e4ff; }
     @media (max-width: 1000px) { .layout { grid-template-columns: 1fr; } aside { position: static; margin-top: 0; } }
-    .hero { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 18px; color: #fff; background: linear-gradient(120deg, #4f46e5, #7c3aed); box-shadow: 0 14px 34px rgba(79, 70, 229, .25); }
+    .hero { margin-bottom: 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px; border-radius: 18px; color: #fff; background: #4338ca; }
     .hero small { opacity: .8; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; font-size: 11px; } .hero h2 { margin: 4px 0 0; color: #fff; font-size: 22px; } .hero h2::first-letter { text-transform: uppercase; }
-    .hero.later { background: linear-gradient(120deg, #475569, #6366f1); }
+    .hero.later { background: #475569; }
     .pick { flex: 1 1 260px; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
     .status { display: inline-block; margin-top: 8px; font-size: 13px; font-weight: 600; opacity: .9; }
     .side { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

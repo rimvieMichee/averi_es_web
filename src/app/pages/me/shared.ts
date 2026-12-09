@@ -28,7 +28,7 @@ export const ME_STYLES = `
   .tile.green { background: #dcfce7; color: #15803d; } .tile.amber { background: #fef3c7; color: #b45309; } .tile.pink { background: #fce7f3; color: #be185d; }
   .muted { color: #64748b; font-size: 13px; margin: 0; }
   .amount { font-size: 24px; font-weight: 700; color: #0f172a; letter-spacing: -.02em; }
-  .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 24px 26px; border-radius: 20px; color: #fff; background: radial-gradient(circle at 85% 0%, rgba(255, 255, 255, .18), transparent 45%), linear-gradient(120deg, #4338ca, #7c3aed); box-shadow: 0 16px 36px rgba(79, 70, 229, .25); margin-bottom: 18px; }
+  .banner { display: flex; flex-wrap: wrap; align-items: center; gap: 18px; padding: 24px 26px; border-radius: 20px; color: #fff; background: #4338ca; margin-bottom: 18px; }
   .banner h1 { margin: 0; font-size: 24px; color: #fff; letter-spacing: -.02em; } .banner p { margin: 4px 0 0; opacity: .85; font-size: 13.5px; }
   .avatar { width: 62px; height: 62px; flex: none; border-radius: 18px; display: grid; place-items: center; background: rgba(255, 255, 255, .18); font-weight: 700; font-size: 21px; }
   .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }

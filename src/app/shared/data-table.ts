@@ -135,9 +135,9 @@ export class FrPaginatorIntl extends MatPaginatorIntl {
     .av { width: 38px; height: 38px; border-radius: 12px; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 13px; flex: none; }
     .pn { display: flex; flex-direction: column; line-height: 1.25; } .pn small { color: #94a3b8; }
     .state { padding: 56px 16px; text-align: center; color: #94a3b8; display: flex; flex-direction: column; align-items: center; gap: 8px; } .state mat-icon { font-size: 40px; width: 40px; height: 40px; color: #cbd5e1; } .state.err { color: #b91c1c; } .state.err mat-icon { color: #f87171; }
-    .skeleton { padding: 16px 18px; display: grid; gap: 12px; } .sk { height: 44px; border-radius: 10px; background: linear-gradient(90deg, #f1f4f9 25%, #e6ebf3 37%, #f1f4f9 63%); background-size: 400% 100%; animation: shimmer 1.3s ease infinite; }
+    .skeleton { padding: 16px 18px; display: grid; gap: 12px; } .sk { height: 44px; border-radius: 10px; background: #eef1f6; animation: shimmer 1.3s ease-in-out infinite; }
     mat-paginator { border-top: 1px solid #eef1f6; }
-    @keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+    @keyframes shimmer { 50% { opacity: .5; } }
     @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
   `,

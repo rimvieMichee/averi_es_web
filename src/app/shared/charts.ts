@@ -60,7 +60,7 @@ export class LineChart {
     series: [{
       type: 'line', smooth: true, symbol: 'circle', symbolSize: 8, showSymbol: false, data: this.data().map((d) => d.value),
       lineStyle: { width: 3, color: '#4f46e5' }, itemStyle: { color: '#4f46e5', borderColor: '#fff', borderWidth: 2 },
-      areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(79,70,229,.32)' }, { offset: 1, color: 'rgba(79,70,229,0)' }] } },
+      areaStyle: { color: 'rgba(79,70,229,.08)' },
       emphasis: { focus: 'series' },
     }],
   }));
@@ -114,7 +114,7 @@ export class BarChart {
     yAxis: { type: 'value', axisLabel: { color: TEXT, formatter: (v: number) => (v >= 1e6 ? `${v / 1e6} M` : v >= 1e3 ? `${v / 1e3} k` : String(v)) }, splitLine: { lineStyle: { color: '#eef2f7', type: 'dashed' } } },
     series: [{
       type: 'bar', barMaxWidth: 36, data: this.data().map((d) => d.value),
-      itemStyle: { borderRadius: [10, 10, 0, 0], color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: '#6366f1' }, { offset: 1, color: '#4f46e5' }] } },
+      itemStyle: { borderRadius: [10, 10, 0, 0], color: '#4f46e5' },
       emphasis: { itemStyle: { color: '#4338ca' } },
     }],
   }));

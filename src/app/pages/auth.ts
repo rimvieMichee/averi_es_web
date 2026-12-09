@@ -10,7 +10,7 @@ import { AuthStore } from '../core/auth';
 
 const STYLES = `
   /* ========== Fond bleu marine commun aux pages d'authentification ========== */
-  .wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 15% 10%, #1e3a8a 0%, #0f1d3a 55%, #0a1226 100%); }
+  .wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: #0f1d3a; }
   mat-card { width: min(440px, 100%); padding: 28px 24px; border-radius: 20px; box-shadow: 0 24px 60px rgba(0, 0, 0, .35); }
   form { display: flex; flex-direction: column; gap: 4px; }
   h1 { font: var(--mat-sys-headline-small); font-weight: 700; margin: 0 0 4px; color: #0f1d3a; }
@@ -38,10 +38,10 @@ const STYLES = `
   .login { min-height: 100vh; display: grid; grid-template-columns: 1.15fr 1fr; background: #fff; }
   .visual { position: relative; overflow: hidden; color: #fff; display: flex; flex-direction: column; justify-content: space-between; padding: 40px 48px; }
   .visual img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; animation: zoom 14s ease-out both; }
-  .visual::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(15, 23, 42, .45) 0%, rgba(15, 23, 42, 0) 28%, rgba(15, 23, 42, .15) 50%, rgba(15, 23, 42, .93) 100%); }
+  .visual::after { content: ''; position: absolute; inset: 0; background: rgba(15, 23, 42, .55); }
   .visual > div { position: relative; z-index: 1; }
   .brand { display: flex; align-items: center; gap: 12px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
-  .brand .logo { width: 44px; height: 44px; border-radius: 13px; background: linear-gradient(135deg, #6366f1, #4f46e5); display: grid; place-items: center; font-size: 22px; box-shadow: 0 8px 20px rgba(79, 70, 229, .45); }
+  .brand .logo { width: 44px; height: 44px; border-radius: 13px; background: #4f46e5; display: grid; place-items: center; font-size: 22px; box-shadow: 0 8px 20px rgba(79, 70, 229, .45); }
   .caption { max-width: 540px; animation: rise .7s .15s cubic-bezier(.2, .8, .2, 1) both; }
   .caption h2 { color: #fff; font-size: 34px; line-height: 1.18; margin: 0 0 12px; font-weight: 800; letter-spacing: -.02em; }
   .caption p { color: rgba(255, 255, 255, .86); font-size: 16px; line-height: 1.55; margin: 0 0 20px; }
