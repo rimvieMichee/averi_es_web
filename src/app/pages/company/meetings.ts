@@ -1,4 +1,4 @@
-import { Component, inject, signal, viewChild } from '@angular/core';
+import { Component, computed, inject, signal, viewChild } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
@@ -86,17 +86,17 @@ export class ParticipationDrawer {
       @if (sessions(); as s) {
         <section class="filters" aria-label="Choisir la période">
           <label><span>Année</span>
-            <select [value]="s.year" (change)="period(+$any($event.target).value, s.month)">
-              @for (y of s.years; track y) { <option [value]="y" [selected]="y === s.year">{{ y }}</option> }
+            <select [value]="year()" (change)="period(+$any($event.target).value, month())">
+              @for (y of years(); track y) { <option [value]="y" [selected]="y === year()">{{ y }}</option> }
             </select></label>
           <label><span>Mois</span>
-            <select [value]="s.month" (change)="period(s.year, +$any($event.target).value)">
-              @for (m of months; track $index) { <option [value]="$index + 1" [selected]="$index + 1 === s.month">{{ m }}</option> }
+            <select [value]="month()" (change)="period(year(), +$any($event.target).value)">
+              @for (m of months; track $index) { <option [value]="$index + 1" [selected]="$index + 1 === month()">{{ m }}</option> }
             </select></label>
           <p class="hint">{{ s.items.length ? 'Choisissez le jour à afficher.' : '' }}</p>
         </section>
         @if (s.items.length === 0) {
-          <div class="none"><mat-icon>event_busy</mat-icon><p>{{ settings().weekday ? 'Aucune séance en ' + months[s.month - 1] + ' ' + s.year + '.' : 'Aucune séance. Choisissez le jour de la réunion hebdomadaire pour commencer.' }}</p></div>
+          <div class="none"><mat-icon>event_busy</mat-icon><p>{{ settings().weekday ? 'Aucune séance en ' + months[month() - 1] + ' ' + year() + '.' : 'Aucune séance. Choisissez le jour de la réunion hebdomadaire pour commencer.' }}</p></div>
         } @else {
           <div class="strip">
             @for (m of s.items; track m.id) {
@@ -135,6 +135,10 @@ export class Meetings {
   readonly shortDay = shortDay; readonly months = MONTHS;
   readonly loading = signal(true); readonly error = signal<string | null>(null);
   readonly sessions = signal<Sessions | null>(null);
+  // ========== Mois et année en cours dès l'ouverture, sans attendre le serveur ==========
+  readonly year = signal(new Date().getFullYear());
+  readonly month = signal(new Date().getMonth() + 1);
+  readonly years = computed(() => [...new Set([...(this.sessions()?.years ?? []), new Date().getFullYear(), this.year()])].sort((a, b) => b - a));
   readonly selected = signal('');
   readonly settings = signal<{ weekday: number | null; time: string | null }>({ weekday: null, time: null });
   readonly cols: Col[] = [
@@ -148,10 +152,10 @@ export class Meetings {
     return s.weekday ? `Chaque ${WEEKDAYS[s.weekday - 1]!.toLowerCase()}${s.time ? ' à ' + s.time : ''}` : 'Réunion hebdomadaire';
   }
   // ========== Année et mois choisis : on recharge les jours de réunion de ce mois ==========
-  period(year: number, month: number) { this.selected.set(''); this.load(year, month); }
-  load(year?: number, month?: number) {
+  period(year: number, month: number) { this.year.set(year); this.month.set(month); this.selected.set(''); this.load(); }
+  load() {
     this.api.get<{ weekday: number | null; time: string | null }>('/meetings/settings').subscribe({ next: (r) => this.settings.set(r), error: () => undefined });
-    this.api.get<Sessions>('/meetings', year ? { year, month } : undefined).subscribe({
+    this.api.get<Sessions>('/meetings', { year: this.year(), month: this.month() }).subscribe({
       next: (r) => {
         this.sessions.set(r);
         // ========== Par défaut : la dernière réunion déjà tenue du mois ==========
@@ -172,7 +176,7 @@ export class Meetings {
       ],
       submit: (v) => this.api.put('/meetings/settings', { weekday: Number(v['weekday']), time: v['time'] || undefined }),
     });
-    if (ok) { this.notify.ok('Jour de réunion enregistré'); this.selected.set(''); this.load(this.sessions()?.year, this.sessions()?.month); this.table()?.reload(); }
+    if (ok) { this.notify.ok('Jour de réunion enregistré'); this.selected.set(''); this.load(); this.table()?.reload(); }
   }
   open(r: { id: string }) {
     this.dialog.open(ParticipationDrawer, { data: { id: r.id }, panelClass: 'av-drawer', position: { right: '0', top: '0' }, height: '100dvh', maxHeight: '100dvh', width: '600px', maxWidth: '100vw', enterAnimationDuration: '0ms', exitAnimationDuration: '0ms' });
