@@ -12,7 +12,8 @@ import { Notify } from '../../shared/notify';
 import { PageHeader, State } from '../../shared/ui';
 
 interface Session { id: string; date: string; present: number; submitted: number }
-interface Sessions { headcount: number; currentId: string | null; items: Session[] }
+interface Sessions { headcount: number; currentId: string | null; year: number; month: number; years: number[]; items: Session[] }
+const MONTHS = Array.from({ length: 12 }, (_, i) => new Date(Date.UTC(2026, i, 1)).toLocaleDateString('fr-FR', { month: 'long', timeZone: 'UTC' }));
 interface Item { title: string; detail: string }
 interface Participation {
   presentAt: string | null; submittedAt: string | null; activities: Item[]; plans: Item[];
@@ -83,8 +84,19 @@ export class ParticipationDrawer {
     </app-page-header>
     <app-state [loading]="loading()" [error]="error()">
       @if (sessions(); as s) {
+        <section class="filters" aria-label="Choisir la période">
+          <label><span>Année</span>
+            <select [value]="s.year" (change)="period(+$any($event.target).value, s.month)">
+              @for (y of s.years; track y) { <option [value]="y" [selected]="y === s.year">{{ y }}</option> }
+            </select></label>
+          <label><span>Mois</span>
+            <select [value]="s.month" (change)="period(s.year, +$any($event.target).value)">
+              @for (m of months; track $index) { <option [value]="$index + 1" [selected]="$index + 1 === s.month">{{ m }}</option> }
+            </select></label>
+          <p class="hint">{{ s.items.length ? 'Choisissez le jour à afficher.' : '' }}</p>
+        </section>
         @if (s.items.length === 0) {
-          <div class="none"><mat-icon>event_busy</mat-icon><p>Aucune séance. Choisissez le jour de la réunion hebdomadaire pour commencer.</p></div>
+          <div class="none"><mat-icon>event_busy</mat-icon><p>{{ settings().weekday ? 'Aucune séance en ' + months[s.month - 1] + ' ' + s.year + '.' : 'Aucune séance. Choisissez le jour de la réunion hebdomadaire pour commencer.' }}</p></div>
         } @else {
           <div class="strip">
             @for (m of s.items; track m.id) {
@@ -100,6 +112,11 @@ export class ParticipationDrawer {
       }
     </app-state>`,
   styles: `
+    .filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px; margin-bottom: 16px; }
+    .filters label { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; color: #334155; }
+    .filters select { min-width: 150px; height: 42px; padding: 0 34px 0 12px; border: 1.5px solid #e6e9f2; border-radius: 12px; background: #fff; font: inherit; font-size: 14px; color: #0f172a; text-transform: capitalize; cursor: pointer; outline: 0; }
+    .filters select:focus { border-color: #4f46e5; box-shadow: 0 0 0 4px rgba(79, 70, 229, .13); }
+    .hint { margin: 0 0 11px; color: #94a3b8; font-size: 13px; }
     .strip { display: flex; gap: 12px; overflow-x: auto; padding: 2px 2px 14px; }
     .card { flex: none; min-width: 180px; text-align: left; display: grid; gap: 6px; padding: 14px 16px; background: #fff; border: 1.5px solid #eceff5; border-radius: 14px; cursor: pointer; font: inherit; color: #475569; transition: border-color .15s, transform .15s, box-shadow .15s; }
     .card:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(79, 70, 229, .1); } .card.on { border-color: #4f46e5; background: #f6f7ff; }
@@ -115,7 +132,7 @@ export class Meetings {
   private readonly dialog = inject(MatDialog);
   private readonly notify = inject(Notify);
   private readonly table = viewChild(DataTable);
-  readonly shortDay = shortDay;
+  readonly shortDay = shortDay; readonly months = MONTHS;
   readonly loading = signal(true); readonly error = signal<string | null>(null);
   readonly sessions = signal<Sessions | null>(null);
   readonly selected = signal('');
@@ -130,12 +147,17 @@ export class Meetings {
     const s = this.settings();
     return s.weekday ? `Chaque ${WEEKDAYS[s.weekday - 1]!.toLowerCase()}${s.time ? ' à ' + s.time : ''}` : 'Réunion hebdomadaire';
   }
-  load() {
+  // ========== Année et mois choisis : on recharge les jours de réunion de ce mois ==========
+  period(year: number, month: number) { this.selected.set(''); this.load(year, month); }
+  load(year?: number, month?: number) {
     this.api.get<{ weekday: number | null; time: string | null }>('/meetings/settings').subscribe({ next: (r) => this.settings.set(r), error: () => undefined });
-    this.api.get<Sessions>('/meetings').subscribe({
+    this.api.get<Sessions>('/meetings', year ? { year, month } : undefined).subscribe({
       next: (r) => {
         this.sessions.set(r);
-        if (!r.items.some((m) => m.id === this.selected())) this.selected.set(r.currentId ?? r.items[0]?.id ?? '');
+        // ========== Par défaut : la dernière réunion déjà tenue du mois ==========
+        const now = new Date().toISOString().slice(0, 10);
+        const held = r.items.filter((m) => m.date.slice(0, 10) <= now);
+        if (!r.items.some((m) => m.id === this.selected())) this.selected.set((held[held.length - 1] ?? r.items[0])?.id ?? '');
         this.loading.set(false);
       },
       error: (e) => { this.error.set(errorMessage(e)); this.loading.set(false); },
@@ -150,7 +172,7 @@ export class Meetings {
       ],
       submit: (v) => this.api.put('/meetings/settings', { weekday: Number(v['weekday']), time: v['time'] || undefined }),
     });
-    if (ok) { this.notify.ok('Jour de réunion enregistré'); this.selected.set(''); this.load(); this.table()?.reload(); }
+    if (ok) { this.notify.ok('Jour de réunion enregistré'); this.selected.set(''); this.load(this.sessions()?.year, this.sessions()?.month); this.table()?.reload(); }
   }
   open(r: { id: string }) {
     this.dialog.open(ParticipationDrawer, { data: { id: r.id }, panelClass: 'av-drawer', position: { right: '0', top: '0' }, height: '100dvh', maxHeight: '100dvh', width: '600px', maxWidth: '100vw', enterAnimationDuration: '0ms', exitAnimationDuration: '0ms' });
