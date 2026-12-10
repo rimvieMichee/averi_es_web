@@ -21,6 +21,7 @@ export class Payouts {
   readonly cols: Col[] = [
     { key: 'm', label: 'Mois', type: 'fn', fn: (r) => monthName(r.month) },
     { key: 'status', label: 'Statut', type: 'badge' },
+    { key: 'v', label: 'Validations', type: 'fn', fn: (r) => (r.status === 'REJECTED' ? '—' : `${r.status === 'VALIDATED' ? 3 : r.approvedCount} / 3`) },
     { key: 'p', label: 'Payés', type: 'fn', fn: (r) => (r.status === 'VALIDATED' ? `${r.paidCount} / ${r.count}` : `${r.count} employé${r.count > 1 ? 's' : ''}`) },
     { key: 'total', label: 'Total', type: 'money', align: 'right' },
     { key: 'submittedBy', label: 'Envoyée par' },

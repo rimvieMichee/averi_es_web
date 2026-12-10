@@ -2,16 +2,17 @@
   @if (p(); as p) {
     <app-page-header
       [title]="'Paie — ' + monthLabel(p.year, p.month)"
-      [subtitle]="'Règles : ' + p.ruleVersion.code + ' v' + p.ruleVersion.version"
+      [subtitle]="
+        'Règles : ' +
+        p.ruleVersion.code +
+        ' v' +
+        p.ruleVersion.version +
+        (p.ruleVersion.isDemo ? ' (démonstration)' : '')
+      "
     >
       <app-badge [value]="p.status" />
       <a mat-button routerLink="/app/payroll">Retour</a>
     </app-page-header>
-    @if (p.ruleVersion.isDemo) {
-      <div class="demo" role="note">
-        RÈGLES DE DÉMONSTRATION FICTIVES : ces résultats n'ont aucune valeur légale.
-      </div>
-    }
     <div class="kpis">
       <app-kpi [value]="p.totals.headcount" label="Employés" icon="groups" />
       <app-kpi [value]="fcfa(p.totals.gross)" label="Brut total" icon="payments" />
@@ -62,12 +63,8 @@
         ) {
           <button mat-button (click)="act('cancel', 'Annuler la période')">Annuler</button>
         }
-        @if (
-          auth.can('payments.create') && ['APPROVED', 'PAYMENT_IN_PROGRESS'].includes(p.status)
-        ) {
-          <a mat-flat-button [routerLink]="['/app/payments']" [queryParams]="{ period: p.id }"
-            >Payer</a
-          >
+        @if (auth.can('payouts.submit') && ['APPROVED', 'PAYMENT_IN_PROGRESS'].includes(p.status)) {
+          <a mat-flat-button routerLink="/app/payouts/new">Préparer le paiement</a>
         }
         @if (auth.can('reports.read', 'payroll.read')) {
           <button mat-stroked-button (click)="csv()">Exporter (CSV)</button>

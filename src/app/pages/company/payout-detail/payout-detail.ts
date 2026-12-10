@@ -34,7 +34,8 @@ export class PayoutDetail {
   readonly total = computed(() => (this.data()?.lines ?? []).reduce((s, l) => s + Number(l.amount), 0));
   readonly paidTotal = computed(() => (this.data()?.lines ?? []).filter((l) => l.paidAt).reduce((s, l) => s + Number(l.amount), 0));
   readonly canMark = computed(() => this.data()?.status === 'VALIDATED' && this.auth.can('payouts.mark') && !this.auth.isReadOnly());
-  readonly canDecide = computed(() => this.data()?.status === 'PENDING_VALIDATION' && this.auth.can('payouts.validate') && !this.auth.isReadOnly());
+  readonly canDecide = computed(() => !this.auth.isReadOnly() && (!!this.data()?.canValidate || !!this.data()?.canReject));
+  readonly approved = computed(() => this.data()?.approvals.filter((a) => a.by).length ?? 0);
   readonly allPaid = computed(() => !!this.data()?.lines.length && this.paid() === this.data()!.lines.length);
 
   constructor() {
@@ -52,7 +53,7 @@ export class PayoutDetail {
     req.subscribe({ next: () => { this.busy.set(false); this.notify.ok(ok); this.load(); this.realtime.refresh(); }, error: (e) => { this.busy.set(false); this.notify.fail(e); } });
   }
   async validate() {
-    if (await this.dialogs.confirm('Valider la liste ?', `${this.data()!.lines.length} employé(s), total ${fcfa(this.total())}. La RH pourra alors cocher les paiements.`, 'Valider')) this.run(this.api.post(`/payouts/${this.id()}/validate`), 'Liste validée');
+    if (await this.dialogs.confirm('Valider la liste ?', `${this.data()!.lines.length} employé(s), total ${fcfa(this.total())}. Votre validation s'ajoute à celles des autres responsables ; la RH cochera les paiements une fois les trois réunies.`, 'Valider')) this.run(this.api.post(`/payouts/${this.id()}/validate`), 'Votre validation est enregistrée');
   }
   async reject() {
     const ok = await this.dialogs.form({

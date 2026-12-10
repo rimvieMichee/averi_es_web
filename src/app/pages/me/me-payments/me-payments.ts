@@ -7,7 +7,7 @@ import { State } from '../../../shared/state/state';
 import { Page, resource } from '../me.resource';
 import { Period, period } from '../me.shared';
 
-interface Payment { amount: string; payment: { paidAt: string; method: string; reference: string | null }; payroll: { period: Period } }
+interface Payment { amount: string; payment: { paidAt: string; method: string | null; reference: string | null }; payroll: { period: Period } }
 
 // ========== Mes paiements : dernier versement mis en avant puis historique ==========
 @Component({

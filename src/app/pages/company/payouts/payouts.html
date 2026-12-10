@@ -1,6 +1,6 @@
 <app-page-header
-  title="Liste de paiement"
-  subtitle="Liste mensuelle des employés à payer : envoyée, validée par le responsable, puis cochée à mesure des paiements reçus"
+  title="Paiements"
+  subtitle="La liste du mois précise qui doit être payé ; elle est validée par le responsable entreprise, le responsable RH et le responsable comptable, puis la RH coche les paiements reçus"
 >
   @if (auth.can('payouts.submit') && !auth.isReadOnly()) {
     <button mat-flat-button (click)="create()"><mat-icon>add</mat-icon> Nouvelle liste</button>

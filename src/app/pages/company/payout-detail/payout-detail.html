@@ -1,10 +1,16 @@
-<app-page-header [title]="'Liste de paiement — ' + (data() ? monthName(data()!.month) : '')">
+<app-page-header [title]="'Paiements — ' + (data() ? monthName(data()!.month) : '')">
   <a mat-button routerLink="/app/payouts"><mat-icon>arrow_back</mat-icon> Retour</a>
   @if (canDecide()) {
-    <button mat-stroked-button type="button" (click)="reject()" [disabled]="busy()">Rejeter</button>
-    <button mat-flat-button type="button" (click)="validate()" [disabled]="busy()">
-      <mat-icon>check</mat-icon> Valider la liste
-    </button>
+    @if (data()?.canReject) {
+      <button mat-stroked-button type="button" (click)="reject()" [disabled]="busy()">
+        Rejeter
+      </button>
+    }
+    @if (data()?.canValidate) {
+      <button mat-flat-button type="button" (click)="validate()" [disabled]="busy()">
+        <mat-icon>check</mat-icon> Valider la liste
+      </button>
+    }
   }
 </app-page-header>
 <app-state [loading]="loading()" [error]="error()">
@@ -34,15 +40,35 @@
         </div>
       }
     </section>
+    <section class="steps" aria-label="Validations">
+      @for (a of d.approvals; track a.capacity) {
+        <div class="step" [class.ok]="a.by" [class.ko]="d.status === 'REJECTED' && !a.by">
+          <mat-icon>{{
+            a.by ? 'check_circle' : d.status === 'REJECTED' ? 'cancel' : 'schedule'
+          }}</mat-icon>
+          <span
+            ><b>{{ a.label }}</b
+            ><small>{{
+              a.by
+                ? a.by + ' · ' + dateTimeFr(a.at)
+                : d.status === 'REJECTED'
+                  ? 'Non validée'
+                  : 'En attente'
+            }}</small></span
+          >
+        </div>
+      }
+    </section>
     @if (d.note) {
       <p class="note"><mat-icon>notes</mat-icon>{{ d.note }}</p>
     }
     @if (d.decisionNote) {
       <p class="note bad"><mat-icon>report</mat-icon>Motif du rejet : {{ d.decisionNote }}</p>
     }
-    @if (d.status === 'PENDING_VALIDATION' && !canDecide()) {
+    @if (d.status === 'PENDING_VALIDATION') {
       <p class="note">
-        <mat-icon>hourglass_top</mat-icon>En attente de validation par le responsable.
+        <mat-icon>hourglass_top</mat-icon>{{ approved() }} validation{{ approved() > 1 ? 's' : '' }}
+        sur 3 : la RH cochera les paiements quand les trois responsables auront validé.
       </p>
     }
     @if (canMark()) {
