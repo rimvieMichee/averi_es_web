@@ -1,0 +1,17 @@
+<app-page-header
+  title="Liste de paiement"
+  subtitle="Liste mensuelle des employés à payer : envoyée, validée par le responsable, puis cochée à mesure des paiements reçus"
+>
+  @if (auth.can('payouts.submit') && !auth.isReadOnly()) {
+    <button mat-flat-button (click)="create()"><mat-icon>add</mat-icon> Nouvelle liste</button>
+  }
+</app-page-header>
+<app-data-table
+  url="/payouts"
+  [columns]="cols"
+  [filters]="filters"
+  [searchable]="false"
+  [clickable]="true"
+  (rowClick)="open($event)"
+  emptyText="Aucune liste de paiement pour le moment."
+/>

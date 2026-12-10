@@ -22,6 +22,9 @@
             (click)="open.set(false)"
           >
             <mat-icon>{{ n.icon }}</mat-icon><span>{{ n.label }}</span>
+            @if (count(n.badge); as c) {
+              <i class="cnt" [attr.aria-label]="c + ' à traiter'">{{ c > 99 ? '99+' : c }}</i>
+            }
           </a>
         }
       </nav>

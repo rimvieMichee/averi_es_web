@@ -18,7 +18,7 @@ export const LABELS: Record<string, string> = {
   PENDING: 'En attente', GRACE: 'Période de grâce', EXPIRED: 'Expiré', CANCELLED: 'Annulé', TRIALING: 'Essai',
   CALCULATING: 'Calcul en cours', NEEDS_REVIEW: 'À vérifier', SUBMITTED: 'Soumise', REJECTED: 'Rejetée', APPROVED: 'Approuvée',
   PAYMENT_IN_PROGRESS: 'Paiement en cours', CLOSED: 'Clôturée', CALCULATED: 'Calculée', PARTIALLY_PAID: 'Partiellement payée', PAID: 'Payée',
-  CONFIRMED: 'Confirmé', REVERSED: 'Annulé (contre-passé)', FAILED: 'Échec', TERMINATED: 'Terminé',
+  PENDING_VALIDATION: 'À valider', VALIDATED: 'Validée', CONFIRMED: 'Confirmé', REVERSED: 'Annulé (contre-passé)', FAILED: 'Échec', TERMINATED: 'Terminé',
   CASH: 'Espèces', BANK_TRANSFER: 'Virement', MOBILE_MONEY: 'Mobile money', CHEQUE: 'Chèque',
   MONTHLY: 'Mensuel', YEARLY: 'Annuel', SUCCESS: 'Succès', DENIED: 'Refusé', ISSUED: 'Émise', OVERDUE: 'En retard',
   ADMIN: 'Administrateur', HR: 'Ressources humaines', PAYROLL_MANAGER: 'Gestionnaire de paie', DIRECTOR: 'Direction', ACCOUNTANT: 'Comptable', MANAGER: 'Manager', EMPLOYEE: 'Employé',
@@ -27,8 +27,8 @@ export const LABELS: Record<string, string> = {
 export const label = (v: unknown) => (v ? (LABELS[String(v)] ?? String(v)) : '—');
 
 export function badgeTone(status: string): 'ok' | 'warn' | 'bad' | 'info' | 'muted' {
-  if (['ACTIVE', 'APPROVED', 'PAID', 'CONFIRMED', 'CLOSED', 'SUCCESS', 'ISSUED'].includes(status)) return 'ok';
-  if (['GRACE', 'PENDING', 'NEEDS_REVIEW', 'SUBMITTED', 'PARTIALLY_PAID', 'PAYMENT_IN_PROGRESS', 'CALCULATING', 'NOTICE', 'SUSPENDED'].includes(status)) return 'warn';
+  if (['ACTIVE', 'APPROVED', 'VALIDATED', 'PAID', 'CONFIRMED', 'CLOSED', 'SUCCESS', 'ISSUED'].includes(status)) return 'ok';
+  if (['GRACE', 'PENDING', 'PENDING_VALIDATION', 'NEEDS_REVIEW', 'SUBMITTED', 'PARTIALLY_PAID', 'PAYMENT_IN_PROGRESS', 'CALCULATING', 'NOTICE', 'SUSPENDED'].includes(status)) return 'warn';
   if (['REJECTED', 'FAILED', 'EXPIRED', 'REVERSED', 'DENIED', 'OVERDUE', 'EXITED'].includes(status)) return 'bad';
   if (['CALCULATED', 'DRAFT'].includes(status)) return 'info';
   return 'muted';

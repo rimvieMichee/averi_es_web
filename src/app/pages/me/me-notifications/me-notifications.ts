@@ -3,6 +3,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { Api } from '../../../core/api';
+import { Realtime } from '../../../core/realtime';
 import { dateTimeFr } from '../../../core/format';
 import { Notify } from '../../../shared/notify';
 import { PageHeader } from '../../../shared/page-header/page-header';
@@ -20,9 +21,10 @@ interface Notice { id: string; title: string; body: string; createdAt: string; r
 })
 export class MeNotifications {
   private readonly api = inject(Api);
+  private readonly realtime = inject(Realtime);
   private readonly notify = inject(Notify);
   readonly list = resource<Page<Notice>>('/notifications');
   readonly dateTimeFr = dateTimeFr;
-  read(id: string) { this.api.post(`/notifications/${id}/read`).subscribe({ next: () => this.list.load({ page: this.list.data()!.page }), error: (e) => this.notify.fail(e) }); }
+  read(id: string) { this.api.post(`/notifications/${id}/read`).subscribe({ next: () => { this.list.load({ page: this.list.data()!.page }); this.realtime.refresh(); }, error: (e) => this.notify.fail(e) }); }
   go(e: PageEvent) { this.list.load({ page: e.pageIndex + 1, pageSize: e.pageSize }); }
 }

@@ -78,6 +78,15 @@ export class Meetings {
     });
     if (ok) { this.notify.ok('Jour de réunion enregistré'); this.selected.set(''); this.load(); this.table()?.reload(); }
   }
+  // ========== Export CSV de la séance affichée : présence, activités et perspectives envoyées ==========
+  export() {
+    const m = this.sessions()?.items.find((i) => i.id === this.selected());
+    if (!m) return;
+    this.api.csv(`/meetings/${m.id}/export`).subscribe({
+      next: (b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `reunion-${m.date.slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href); },
+      error: (e) => this.notify.fail(e),
+    });
+  }
   open(r: { id: string }) {
     this.dialog.open(ParticipationDrawer, { data: { id: r.id }, panelClass: 'av-drawer', position: { right: '0', top: '0' }, height: '100dvh', maxHeight: '100dvh', width: '600px', maxWidth: '100vw', enterAnimationDuration: '0ms', exitAnimationDuration: '0ms' });
   }

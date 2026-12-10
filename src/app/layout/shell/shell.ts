@@ -9,6 +9,7 @@ import { MatSidenavModule } from '@angular/material/sidenav';
 import { filter, map } from 'rxjs';
 import { Api } from '../../core/api';
 import { AuthStore } from '../../core/auth';
+import { Realtime } from '../../core/realtime';
 import { SiteStore } from '../../core/site';
 import { NavItem } from '../shell.shared';
 
@@ -40,7 +41,8 @@ export class Shell {
   });
   readonly results = computed(() => { const t = this.q().trim().toLowerCase(); return t ? this.visible().filter((i) => i.label.toLowerCase().includes(t)).slice(0, 6) : this.visible().slice(0, 6); });
   readonly initials = computed(() => this.auth.fullName().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join(''));
-  readonly unread = signal(0);
+  readonly realtime = inject(Realtime);
+  readonly unread = this.realtime.notifications;
   readonly site = inject(SiteStore);
   readonly sites = signal<{ id: string; name: string }[]>([]);
   readonly siteName = computed(() => this.sites().find((s) => s.id === this.site.id())?.name ?? '');
@@ -52,8 +54,10 @@ export class Shell {
     if (!this.auth.isPlatform() && this.auth.canAny('employees.read', 'organization.manage')) {
       this.api.get<{ items: { id: string; name: string }[] }>('/establishments', { pageSize: 100, active: 'true' }).subscribe({ next: (r) => this.sites.set(r.items), error: () => undefined });
     }
-    if (!this.auth.isPlatform()) this.api.get<{ unread: number }>('/notifications', { pageSize: 1 }).subscribe({ next: (r) => this.unread.set(r.unread ?? 0), error: () => undefined });
+    // ========== WebSocket : compteurs du menu mis à jour en direct ==========
+    if (!this.auth.isPlatform()) this.realtime.start();
   }
+  count(b?: 'payouts' | 'notifications') { return b === 'payouts' ? this.realtime.payouts() : b === 'notifications' ? this.realtime.notifications() : 0; }
   closeSoon() { setTimeout(() => this.gsOpen.set(false), 150); }
   pick() { this.q.set(''); this.gsOpen.set(false); }
   goFirst() { const r = this.results()[0]; if (r) { void this.router.navigate([r.path]); this.pick(); } }

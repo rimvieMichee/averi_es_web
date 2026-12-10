@@ -1,6 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { Api } from './api';
+import { Realtime } from './realtime';
 import { SiteStore } from './site';
 
 export interface Me {
@@ -19,6 +20,7 @@ export interface Subscription { state: string; subscription?: { endsAt: string; 
 export class AuthStore {
   private readonly api = inject(Api);
   private readonly site = inject(SiteStore);
+  private readonly realtime = inject(Realtime);
   readonly me = signal<Me | null>(null);
   readonly loaded = signal(false);
   readonly subscription = signal<Subscription | null>(null);
@@ -83,5 +85,5 @@ export class AuthStore {
     this.site.select('');
     this.clear();
   }
-  clear() { this.me.set(null); this.subscription.set(null); this.site.restore(null); }
+  clear() { this.realtime.stop(); this.me.set(null); this.subscription.set(null); this.site.restore(null); }
 }

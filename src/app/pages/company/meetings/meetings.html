@@ -60,6 +60,11 @@
           </button>
         }
       </div>
+      <div class="bar">
+        <button mat-stroked-button type="button" (click)="export()" [disabled]="!selected()">
+          <mat-icon>download</mat-icon> Exporter la réunion (CSV)
+        </button>
+      </div>
       <app-data-table
         url="/meetings/participations"
         [params]="{ meetingId: selected() }"

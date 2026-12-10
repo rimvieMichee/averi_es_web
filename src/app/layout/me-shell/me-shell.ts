@@ -9,7 +9,7 @@ const ME: NavItem[] = [
   { path: '/me/payments', group: 'Mon dossier', label: 'Mes paiements', icon: 'account_balance_wallet' },
   { path: '/me/documents', group: 'Mon dossier', label: 'Mes documents', icon: 'folder' },
   { path: '/me/profile', group: 'Mon dossier', label: 'Mon profil', icon: 'person' },
-  { path: '/me/notifications', group: 'Mon dossier', label: 'Notifications', icon: 'notifications' },
+  { path: '/me/notifications', group: 'Mon dossier', label: 'Notifications', icon: 'notifications', badge: 'notifications' },
 ];
 
 @Component({ selector: 'app-me-shell', imports: [Shell], templateUrl: './me-shell.html' })

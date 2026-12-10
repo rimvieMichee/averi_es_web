@@ -1,0 +1,101 @@
+<app-page-header
+  title="Nouvelle liste de paiement"
+  subtitle="Cochez les employés à payer et ajustez le montant si besoin : le salaire de base est repris de leur fiche"
+>
+  <a mat-button routerLink="/app/payouts"><mat-icon>arrow_back</mat-icon> Retour</a>
+</app-page-header>
+<section class="top">
+  <label
+    ><span>Mois à payer</span>
+    <input type="month" [value]="month()" (change)="setMonth($any($event.target).value)" />
+  </label>
+  <label class="grow"
+    ><span>Note (facultatif)</span>
+    <input
+      type="text"
+      maxlength="300"
+      [value]="note()"
+      (input)="note.set($any($event.target).value)"
+      placeholder="Ex. paie de {{ monthName(month()) }}"
+    />
+  </label>
+</section>
+<app-state
+  [loading]="loading()"
+  [error]="error()"
+  [empty]="!rows().length"
+  emptyText="Aucun employé actif."
+>
+  <div class="wrap">
+    <table>
+      <thead>
+        <tr>
+          <th class="chk">
+            <input
+              type="checkbox"
+              [checked]="allOn()"
+              (change)="toggleAll($any($event.target).checked)"
+              aria-label="Tout sélectionner"
+            />
+          </th>
+          <th>Employé</th>
+          <th class="r">Salaire de base</th>
+          <th class="r">Montant à verser</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.employeeId) {
+          <tr [class.off]="r.alreadyListed || !r.selected">
+            <td class="chk">
+              <input
+                type="checkbox"
+                [checked]="r.selected"
+                [disabled]="r.alreadyListed"
+                (change)="patch(r.employeeId, { selected: $any($event.target).checked })"
+                [attr.aria-label]="'Sélectionner ' + r.name"
+              />
+            </td>
+            <td>
+              <b>{{ r.name }}</b><small>{{ r.employeeNumber }}</small>
+              @if (r.alreadyListed) {
+                <em>Déjà dans une liste de ce mois</em>
+              }
+            </td>
+            <td class="r">{{ fcfa(r.baseSalary) }}</td>
+            <td class="r">
+              <input
+                class="amt"
+                [class.mod]="changed(r)"
+                inputmode="decimal"
+                [value]="r.amount"
+                [disabled]="r.alreadyListed || !r.selected"
+                (input)="patch(r.employeeId, { amount: $any($event.target).value })"
+                [attr.aria-label]="'Montant pour ' + r.name"
+              />
+              @if (changed(r)) {
+                <small class="modtxt">modifié</small>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+  <footer class="foot">
+    <span
+      ><b>{{ chosen().length }}</b> employé{{ chosen().length > 1 ? 's' : '' }} · total
+      <b>{{ fcfa(total()) }}</b></span
+    >
+    <button
+      mat-flat-button
+      type="button"
+      (click)="send()"
+      [disabled]="!chosen().length || invalid() || sending()"
+    >
+      <mat-icon>send</mat-icon> Envoyer la liste
+    </button>
+  </footer>
+  @if (invalid()) {
+    <p class="warn">Un montant est vide ou invalide (nombre positif, 2 décimales maximum).</p>
+  }
+</app-state>

@@ -416,3 +416,19 @@ kbd {
     padding: 14px;
   }
 }
+
+// ========== Compteur à droite d'une entrée du menu, mis à jour en temps réel ==========
+.cnt {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: #dc2626;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  font-style: normal;
+  line-height: 20px;
+  text-align: center;
+}
