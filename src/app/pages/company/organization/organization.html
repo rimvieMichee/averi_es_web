@@ -1,0 +1,51 @@
+<app-page-header title="Organisation" subtitle="Structure de l'entreprise" />
+<mat-tab-group>
+  <mat-tab label="Établissements"
+    ><div class="pad">
+      @if (canManage()) {
+        <button mat-flat-button (click)="add('establishments')">Ajouter</button>
+      }
+      <app-data-table #e url="/establishments" [columns]="estCols">
+        <ng-template #actions let-r>
+          @if (canManage()) {
+            <button mat-button (click)="toggle('establishments', r)">
+              {{ r.isActive ? 'Désactiver' : 'Réactiver' }}
+            </button>
+          }
+        </ng-template>
+      </app-data-table>
+    </div></mat-tab
+  >
+  <mat-tab label="Départements"
+    ><div class="pad">
+      @if (canManage()) {
+        <button mat-flat-button (click)="add('departments')">Ajouter</button>
+      }
+      <app-data-table #d url="/departments" [columns]="depCols">
+        <ng-template #actions let-r>
+          @if (canManage()) {
+            <button mat-button (click)="toggle('departments', r)">
+              {{ r.isActive ? 'Désactiver' : 'Réactiver' }}
+            </button>
+          }
+        </ng-template>
+      </app-data-table>
+    </div></mat-tab
+  >
+  <mat-tab label="Fonctions"
+    ><div class="pad">
+      @if (canManage()) {
+        <button mat-flat-button (click)="add('positions')">Ajouter</button>
+      }
+      <app-data-table #p url="/positions" [columns]="posCols">
+        <ng-template #actions let-r>
+          @if (canManage()) {
+            <button mat-button (click)="toggle('positions', r)">
+              {{ r.isActive ? 'Désactiver' : 'Réactiver' }}
+            </button>
+          }
+        </ng-template>
+      </app-data-table>
+    </div></mat-tab
+  >
+</mat-tab-group>

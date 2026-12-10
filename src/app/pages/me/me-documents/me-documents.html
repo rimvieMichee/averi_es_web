@@ -1,0 +1,37 @@
+<app-page-header title="Mes documents" subtitle="Documents partagés par les RH" />
+<app-state [loading]="list.loading()" [error]="list.error()">
+  <div class="grid">
+    @for (d of list.data()?.items; track d.id) {
+      <article class="card doc">
+        <span class="tile pink"><mat-icon>description</mat-icon></span>
+        <div>
+          <b>{{ d.title }}</b
+          ><small>{{ label(d.category) }} · {{ dateFr(d.createdAt) }}</small>
+        </div>
+        <button
+          mat-icon-button
+          (click)="download(d.id)"
+          [attr.aria-label]="'Télécharger ' + d.title"
+        >
+          <mat-icon>download</mat-icon>
+        </button>
+      </article>
+    } @empty {
+      <div class="empty">
+        <mat-icon>folder_open</mat-icon><b>Aucun document partagé</b>Les contrats et attestations
+        partagés par les RH seront rangés ici.
+      </div>
+    }
+  </div>
+  @if (list.data(); as d) {
+    @if (d.total > d.pageSize) {
+      <mat-paginator
+        [length]="d.total"
+        [pageSize]="d.pageSize"
+        [pageIndex]="d.page - 1"
+        [hidePageSize]="true"
+        (page)="go($event)"
+      />
+    }
+  }
+</app-state>

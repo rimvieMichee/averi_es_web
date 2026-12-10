@@ -1,0 +1,164 @@
+<app-page-header title="Réunion" subtitle="Présence et point de la semaine" />
+<app-state [loading]="loading()" [error]="error()">
+  @for (e of data()?.items ?? []; track e.meeting.id) {
+    <section class="hero" [class.later]="!e.meeting.isToday && $index > 0">
+      <button
+        type="button"
+        class="pick"
+        (click)="choose(e.meeting.id)"
+        [attr.aria-expanded]="selected() === e.meeting.id"
+      >
+        <small>{{ e.meeting.isToday ? "C'est aujourd'hui" : 'Prochaine réunion' }}</small>
+        <h2>{{ longDay(e.meeting.date) }}{{ e.meeting.time ? ' à ' + e.meeting.time : '' }}</h2>
+        <span class="status">{{ status(e) }}</span>
+      </button>
+      <div class="side">
+        @if (e.participation?.presentAt; as at) {
+          <span class="done"
+            ><mat-icon>check_circle</mat-icon> Présence enregistrée le {{ dateTimeFr(at) }}</span
+          >
+        } @else if (e.meeting.isToday) {
+          <button
+            mat-flat-button
+            class="present"
+            (click)="present(e.meeting.id)"
+            [disabled]="busy()"
+          >
+            <mat-icon>how_to_reg</mat-icon> Je suis présent(e)
+          </button>
+        }
+        @if (selected() !== e.meeting.id) {
+          <button mat-flat-button class="present" (click)="choose(e.meeting.id)">
+            <mat-icon>edit_note</mat-icon> Préparer mon point
+          </button>
+        }
+      </div>
+    </section>
+  } @empty {
+    <div class="none">
+      <mat-icon>event_busy</mat-icon>
+      <p>Aucun jour de réunion n'est encore fixé par votre entreprise.</p>
+    </div>
+  }
+
+  @if (entry(); as e) {
+    <div class="layout">
+      <div>
+        @if (e.participation?.submittedAt; as sent) {
+          <p class="sent" role="status">
+            <mat-icon>send</mat-icon> Point envoyé le {{ dateTimeFr(sent) }}. Vous pouvez le
+            modifier et le renvoyer jusqu'au jour de la réunion.
+          </p>
+        }
+
+        <nav class="steps" aria-label="Étapes">
+          <button type="button" [class.on]="step() === 1" (click)="go(1)">
+            <b>1</b> Activités de la semaine
+          </button>
+          <button type="button" [class.on]="step() === 2" (click)="go(2)">
+            <b>2</b> Perspectives
+          </button>
+        </nav>
+
+        <section class="panel">
+          <h3>
+            {{
+              step() === 1
+                ? 'Activités de la semaine du ' +
+                  range(e.meeting.activityFrom, e.meeting.activityTo)
+                : 'Perspectives de la semaine du ' + range(e.meeting.planFrom, e.meeting.planTo)
+            }}
+          </h3>
+          @for (item of list(); track item; let i = $index) {
+            <div class="block">
+              <div class="top">
+                <label [for]="'t' + step() + '-' + i">Titre {{ i + 1 }}</label>
+                @if (list().length > 1) {
+                  <button
+                    type="button"
+                    class="del"
+                    (click)="remove(i)"
+                    [attr.aria-label]="'Supprimer le titre ' + (i + 1)"
+                  >
+                    <mat-icon>delete_outline</mat-icon>
+                  </button>
+                }
+              </div>
+              <input
+                [id]="'t' + step() + '-' + i"
+                [(ngModel)]="item.title"
+                (ngModelChange)="touch()"
+                maxlength="150"
+                [placeholder]="step() === 1 ? 'Ex. Inventaire du dépôt' : 'Ex. Relance des clients'"
+              />
+              <label [for]="'d' + step() + '-' + i">{{
+                step() === 1 ? 'Travail effectué' : 'Détail'
+              }}</label>
+              <textarea
+                [id]="'d' + step() + '-' + i"
+                [(ngModel)]="item.detail"
+                (ngModelChange)="touch()"
+                rows="4"
+                maxlength="3000"
+                [placeholder]="
+                  step() === 1
+                    ? 'Décrivez ce que vous avez réalisé…'
+                    : 'Décrivez ce que vous prévoyez…'
+                "
+              ></textarea>
+            </div>
+          }
+          <button type="button" class="add" (click)="add()" [disabled]="list().length >= 30">
+            <mat-icon>add</mat-icon> Ajouter le titre {{ list().length + 1 }}
+          </button>
+          @if (formError()) {
+            <p class="err" role="alert">{{ formError() }}</p>
+          }
+          <footer>
+            @if (dirty().has(e.meeting.id)) {
+              <span class="unsaved">Modifications non enregistrées</span>
+            }
+            <button mat-stroked-button (click)="saveDraft(e.meeting.id)" [disabled]="busy()">
+              <mat-icon>save</mat-icon> Enregistrer le brouillon
+            </button>
+            @if (step() === 1) {
+              <button mat-flat-button (click)="go(2)">
+                Passer aux perspectives <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+              </button>
+            } @else {
+              <button mat-stroked-button (click)="go(1)">Retour</button>
+              <button mat-flat-button (click)="send(e.meeting.id)" [disabled]="busy()">
+                <mat-icon>send</mat-icon> Envoyer mon point
+              </button>
+            }
+          </footer>
+        </section>
+      </div>
+
+      <aside>
+        <div class="info">
+          <h4><mat-icon>date_range</mat-icon> Périodes couvertes</h4>
+          <p>
+            <small>Activités</small>Du {{ range(e.meeting.activityFrom, e.meeting.activityTo) }}
+          </p>
+          <p><small>Perspectives</small>Du {{ range(e.meeting.planFrom, e.meeting.planTo) }}</p>
+        </div>
+        <div class="info">
+          <h4><mat-icon>checklist</mat-icon> Avancement</h4>
+          <p class="count">
+            <span>Activités rédigées</span><b>{{ filled(activities()) }}</b>
+          </p>
+          <p class="count">
+            <span>Perspectives rédigées</span><b>{{ filled(plans()) }}</b>
+          </p>
+        </div>
+        <div class="info tip">
+          <h4><mat-icon>lightbulb</mat-icon> Astuce</h4>
+          <p>
+            Notez au fil de la semaine et enregistrez : votre brouillon reste privé jusqu'à l'envoi.
+          </p>
+        </div>
+      </aside>
+    </div>
+  }
+</app-state>

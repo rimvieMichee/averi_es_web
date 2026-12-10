@@ -1,0 +1,9 @@
+<app-page-header
+  title="Forfaits"
+  subtitle="Le prix modifié n'affecte pas les abonnements existants"
+>
+  <button mat-flat-button (click)="edit()">Nouveau forfait</button>
+</app-page-header>
+<app-data-table #t url="/platform/plans" [columns]="cols" [searchable]="false">
+  <ng-template #actions let-r><button mat-button (click)="edit(r)">Modifier</button></ng-template>
+</app-data-table>

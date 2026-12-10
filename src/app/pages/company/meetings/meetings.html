@@ -1,0 +1,73 @@
+<app-page-header title="Réunions" [subtitle]="rhythm()">
+  @if (auth.can('meetings.manage') && !auth.isReadOnly()) {
+    <button mat-flat-button (click)="configure()">
+      <mat-icon>event</mat-icon> Choisir le jour
+    </button>
+  }
+</app-page-header>
+<app-state [loading]="loading()" [error]="error()">
+  @if (sessions(); as s) {
+    <section class="filters" aria-label="Choisir la période">
+      <label
+        ><span>Année</span>
+        <select [value]="year()" (change)="period(+$any($event.target).value, month())">
+          @for (y of years(); track y) {
+            <option [value]="y" [selected]="y === year()">{{ y }}</option>
+          }
+        </select></label
+      >
+      <label
+        ><span>Mois</span>
+        <select [value]="month()" (change)="period(year(), +$any($event.target).value)">
+          @for (m of months; track $index) {
+            <option [value]="$index + 1" [selected]="$index + 1 === month()">{{ m }}</option>
+          }
+        </select></label
+      >
+      <p class="hint">{{ s.items.length ? 'Choisissez le jour à afficher.' : '' }}</p>
+    </section>
+    @if (s.items.length === 0) {
+      <div class="none">
+        <mat-icon>event_busy</mat-icon>
+        <p>
+          {{
+            settings().weekday
+              ? 'Aucune séance en ' + months[month() - 1] + ' ' + year() + '.'
+              : 'Aucune séance. Choisissez le jour de la réunion hebdomadaire pour commencer.'
+          }}
+        </p>
+      </div>
+    } @else {
+      <div class="strip">
+        @for (m of s.items; track m.id) {
+          <button
+            type="button"
+            class="card"
+            [class.on]="selected() === m.id"
+            (click)="selected.set(m.id)"
+          >
+            <b>{{ shortDay(m.date) }}</b>
+            @if (m.id === s.currentId) {
+              <em>En cours</em>
+            }
+            <span><mat-icon>how_to_reg</mat-icon>{{ m.present }} / {{ s.headcount }} présents</span>
+            <span
+              ><mat-icon>send</mat-icon>{{ m.submitted }} point{{
+                m.submitted > 1 ? 's' : ''
+              }}
+              reçu{{ m.submitted > 1 ? 's' : '' }}</span
+            >
+          </button>
+        }
+      </div>
+      <app-data-table
+        url="/meetings/participations"
+        [params]="{ meetingId: selected() }"
+        [columns]="cols"
+        [clickable]="true"
+        (rowClick)="open($event)"
+        emptyText="Personne n'a encore participé à cette séance."
+      />
+    }
+  }
+</app-state>

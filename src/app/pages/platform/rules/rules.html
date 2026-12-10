@@ -1,0 +1,13 @@
+<app-page-header
+  title="Règles de paie"
+  subtitle="Jeux de règles versionnés. Les règles « démonstration » sont FICTIVES et ne doivent pas servir en production."
+>
+  <button mat-flat-button (click)="create()">Nouvelle version</button>
+</app-page-header>
+<app-data-table #t url="/platform/payroll-rules" [columns]="cols" [searchable]="false">
+  <ng-template #actions let-r>
+    @if (r.isDemo) {
+      <button mat-button (click)="validate(r)">Valider</button>
+    }
+  </ng-template>
+</app-data-table>

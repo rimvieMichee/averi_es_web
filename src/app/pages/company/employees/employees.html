@@ -1,0 +1,17 @@
+<app-page-header title="Employés" subtitle="Dossiers du personnel">
+  @if (auth.can('reports.read', 'employees.read')) {
+    <button mat-stroked-button (click)="export()">Exporter (CSV)</button>
+  }
+  @if (auth.can('employees.create') && !auth.isReadOnly()) {
+    <button mat-flat-button (click)="create()">Nouvel employé</button>
+  }
+</app-page-header>
+<app-data-table
+  #t
+  url="/employees"
+  [filters]="filters()"
+  [columns]="cols"
+  [clickable]="true"
+  (rowClick)="open($event)"
+  emptyText="Aucun employé trouvé."
+/>

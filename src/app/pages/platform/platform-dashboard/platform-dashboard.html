@@ -1,0 +1,54 @@
+<app-page-header
+  title="Tableau de bord plateforme"
+  subtitle="Vue d'ensemble des entreprises clientes et des abonnements"
+>
+  <button mat-stroked-button (click)="sweep()">Exécuter le cycle des abonnements</button>
+</app-page-header>
+<app-state [loading]="loading()" [error]="error()">
+  @if (d(); as d) {
+    <div class="kpis">
+      <app-kpi
+        [value]="d.companiesByStatus['ACTIVE'] ?? 0"
+        label="Entreprises actives"
+        icon="domain"
+      />
+      <app-kpi
+        [value]="d.companiesByStatus['SUSPENDED'] ?? 0"
+        label="Entreprises suspendues"
+        icon="pause_circle"
+      />
+      <app-kpi
+        [value]="d.subscriptionsByStatus['GRACE'] ?? 0"
+        label="Abonnements en grâce"
+        icon="hourglass_top"
+      />
+      <app-kpi
+        [value]="d.subscriptionsByStatus['EXPIRED'] ?? 0"
+        label="Abonnements expirés"
+        icon="event_busy"
+      />
+      <app-kpi [value]="fcfa(d.invoicedAmount)" label="Facturé" icon="receipt_long" />
+      <app-kpi [value]="fcfa(d.collectedAmount)" label="Encaissé" icon="account_balance_wallet" />
+    </div>
+    <div class="g2">
+      <mat-card
+        ><h3>Abonnements par statut</h3>
+        <app-donut [data]="subs(d)" centerLabel="abonnements" title="Abonnements par statut"
+      /></mat-card>
+      <mat-card
+        ><h3>Facturé et encaissé</h3>
+        <app-bar-chart [data]="money(d)" title="Facturé et encaissé"
+      /></mat-card>
+    </div>
+    <h2>Échéances proches</h2>
+    @if (d.expiringSoon.length === 0) {
+      <p class="muted">Aucune échéance dans les 30 prochains jours.</p>
+    }
+    @for (s of d.expiringSoon; track s.id) {
+      <mat-card class="row"
+        ><a [routerLink]="['/platform/companies', s.company.id]">{{ s.company.name }}</a
+        ><span>échéance {{ dateFr(s.endsAt) }}</span></mat-card
+      >
+    }
+  }
+</app-state>

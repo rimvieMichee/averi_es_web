@@ -1,0 +1,12 @@
+<app-page-header title="Entreprises" subtitle="Comptes clients de la plateforme">
+  <button mat-flat-button (click)="create()">Nouvelle entreprise</button>
+</app-page-header>
+<app-data-table
+  #t
+  [url]="'/platform/companies'"
+  [filters]="filters"
+  [columns]="cols"
+  [clickable]="true"
+  (rowClick)="open($event)"
+  emptyText="Aucune entreprise pour le moment."
+/>

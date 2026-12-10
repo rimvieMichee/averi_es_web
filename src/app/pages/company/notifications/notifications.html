@@ -1,0 +1,14 @@
+<app-page-header title="Notifications" />
+<app-data-table
+  #t
+  url="/notifications"
+  [columns]="cols"
+  [searchable]="false"
+  emptyText="Aucune notification."
+>
+  <ng-template #actions let-r>
+    @if (!r.readAt) {
+      <button mat-button (click)="read(r)">Marquer comme lue</button>
+    }
+  </ng-template>
+</app-data-table>

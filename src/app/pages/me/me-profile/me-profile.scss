@@ -1,0 +1,72 @@
+@use '../me';
+
+.who {
+  flex: 1;
+  min-width: 200px;
+}
+.white {
+  --mat-button-filled-container-color: #fff;
+  --mat-button-filled-label-text-color: #4338ca;
+  background: #fff !important;
+  color: #4338ca !important;
+}
+.two {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  margin-bottom: 16px;
+}
+dl {
+  margin: 0;
+}
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 11px 0;
+}
+dl div + div {
+  border-top: 1px solid #f0f2f7;
+}
+dt {
+  color: #64748b;
+  font-size: 13px;
+}
+dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+.note {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f8f9fd;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 0;
+}
+.row + .row {
+  border-top: 1px solid #f0f2f7;
+}
+.row div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.row b {
+  font-size: 13.5px;
+  color: #0f172a;
+  overflow-wrap: anywhere;
+}
+.row small {
+  color: #94a3b8;
+  font-size: 12.5px;
+}

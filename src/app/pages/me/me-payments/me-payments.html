@@ -1,0 +1,49 @@
+<app-page-header title="Mes paiements" subtitle="Historique de vos versements" />
+<app-state [loading]="list.loading()" [error]="list.error()">
+  @if (list.data(); as d) {
+    @if (d.page === 1 && d.items[0]; as last) {
+      <section class="banner">
+        <span class="avatar"><mat-icon>account_balance_wallet</mat-icon></span>
+        <div>
+          <p>Dernier versement · {{ dateFr(last.payment.paidAt) }}</p>
+          <h1>{{ fcfa(last.amount) }}</h1>
+          <p>{{ label(last.payment.method) }} · {{ period(last.payroll.period) }}</p>
+        </div>
+      </section>
+    }
+    @if (d.items.length) {
+      <section class="card rows">
+        @for (p of d.items; track $index) {
+          <div class="row">
+            <span class="tile amber"><mat-icon>south_west</mat-icon></span>
+            <div class="what">
+              <b class="cap">Salaire de {{ period(p.payroll.period) }}</b
+              ><small
+                >{{ label(p.payment.method)
+                }}{{ p.payment.reference ? ' · Réf. ' + p.payment.reference : '' }}</small
+              >
+            </div>
+            <div class="value">
+              <b>{{ fcfa(p.amount) }}</b
+              ><small>{{ dateFr(p.payment.paidAt) }}</small>
+            </div>
+          </div>
+        }
+      </section>
+      @if (d.total > d.pageSize) {
+        <mat-paginator
+          [length]="d.total"
+          [pageSize]="d.pageSize"
+          [pageIndex]="d.page - 1"
+          [hidePageSize]="true"
+          (page)="go($event)"
+        />
+      }
+    } @else {
+      <div class="empty">
+        <mat-icon>account_balance_wallet</mat-icon><b>Aucun paiement enregistré</b>Vos versements
+        confirmés apparaîtront ici.
+      </div>
+    }
+  }
+</app-state>

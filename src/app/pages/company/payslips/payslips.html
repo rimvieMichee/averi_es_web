@@ -1,0 +1,18 @@
+<app-page-header
+  title="Bulletins de paie"
+  subtitle="Génération depuis la paie approuvée ; publication vers l'espace employé"
+/>
+<app-data-table
+  #t
+  url="/payslips"
+  [columns]="cols"
+  [searchable]="false"
+  emptyText="Aucun bulletin généré."
+>
+  <ng-template #actions let-r>
+    <button mat-button (click)="download(r)">Télécharger</button>
+    @if (auth.can('payslips.manage') && !auth.isReadOnly() && !r.publishedAt && !r.supersededAt) {
+      <button mat-flat-button (click)="publish(r)">Publier</button>
+    }
+  </ng-template>
+</app-data-table>

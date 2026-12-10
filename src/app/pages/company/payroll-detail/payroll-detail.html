@@ -1,0 +1,104 @@
+<app-state [loading]="loading()" [error]="error()">
+  @if (p(); as p) {
+    <app-page-header
+      [title]="'Paie — ' + monthLabel(p.year, p.month)"
+      [subtitle]="'Règles : ' + p.ruleVersion.code + ' v' + p.ruleVersion.version"
+    >
+      <app-badge [value]="p.status" />
+      <a mat-button routerLink="/app/payroll">Retour</a>
+    </app-page-header>
+    @if (p.ruleVersion.isDemo) {
+      <div class="demo" role="note">
+        RÈGLES DE DÉMONSTRATION FICTIVES : ces résultats n'ont aucune valeur légale.
+      </div>
+    }
+    <div class="kpis">
+      <app-kpi [value]="p.totals.headcount" label="Employés" icon="groups" />
+      <app-kpi [value]="fcfa(p.totals.gross)" label="Brut total" icon="payments" />
+      <app-kpi [value]="fcfa(p.totals.deductions)" label="Retenues" icon="remove_circle_outline" />
+      <app-kpi [value]="fcfa(p.totals.net)" label="Net à payer" icon="savings" />
+      <app-kpi
+        [value]="fcfa(p.totals.employerCost)"
+        label="Coût employeur"
+        icon="business_center"
+      />
+      <app-kpi [value]="p.totals.blockingAnomalies" label="Anomalies bloquantes" icon="report" />
+      <app-kpi [value]="p.totals.warnings" label="Avertissements" icon="warning_amber" />
+    </div>
+    @if (!auth.isReadOnly()) {
+      <div class="actions">
+        @if (
+          auth.can('payroll.calculate') && ['DRAFT', 'NEEDS_REVIEW', 'REJECTED'].includes(p.status)
+        ) {
+          <button mat-flat-button (click)="calculate()" [disabled]="busy()">
+            {{ p.status === 'DRAFT' ? 'Calculer' : 'Recalculer' }}
+          </button>
+        }
+        @if (
+          auth.can('payroll.calculate') && ['DRAFT', 'NEEDS_REVIEW', 'REJECTED'].includes(p.status)
+        ) {
+          <button mat-stroked-button (click)="variables()">Variables du mois</button>
+        }
+        @if (auth.can('payroll.submit') && p.status === 'NEEDS_REVIEW') {
+          <button
+            mat-flat-button
+            (click)="act('submit', 'Soumettre à approbation')"
+            [disabled]="busy() || p.totals.blockingAnomalies > 0"
+          >
+            Soumettre à approbation
+          </button>
+        }
+        @if (auth.can('payroll.approve') && p.status === 'SUBMITTED') {
+          <button mat-flat-button (click)="act('approve', 'Approuver la paie', true)">
+            Approuver
+          </button>
+          <button mat-stroked-button (click)="reject()">Rejeter</button>
+        }
+        @if (auth.can('payroll.close') && p.status === 'PAYMENT_IN_PROGRESS') {
+          <button mat-flat-button (click)="act('close', 'Clôturer la période')">Clôturer</button>
+        }
+        @if (
+          auth.can('payroll.calculate') && ['DRAFT', 'NEEDS_REVIEW', 'REJECTED'].includes(p.status)
+        ) {
+          <button mat-button (click)="act('cancel', 'Annuler la période')">Annuler</button>
+        }
+        @if (
+          auth.can('payments.create') && ['APPROVED', 'PAYMENT_IN_PROGRESS'].includes(p.status)
+        ) {
+          <a mat-flat-button [routerLink]="['/app/payments']" [queryParams]="{ period: p.id }"
+            >Payer</a
+          >
+        }
+        @if (auth.can('reports.read', 'payroll.read')) {
+          <button mat-stroked-button (click)="csv()">Exporter (CSV)</button>
+        }
+      </div>
+    }
+    @if (p.approvals?.length) {
+      <h3>Décisions</h3>
+      @for (a of p.approvals; track a.id) {
+        <p class="muted">
+          {{ label(a.decision) }} le {{ dateFr(a.createdAt)
+          }}{{ a.comment ? ' — ' + a.comment : '' }}
+        </p>
+      }
+    }
+    <h2>Résultats par employé</h2>
+    <app-data-table
+      #t
+      [url]="'/payroll/periods/' + p.id + '/results'"
+      [columns]="cols"
+      [clickable]="true"
+      (rowClick)="detail($event)"
+      emptyText="Aucun résultat : lancez le calcul."
+    >
+      <ng-template #actions let-r>
+        @if (
+          auth.can('payslips.manage') && ['APPROVED', 'PARTIALLY_PAID', 'PAID'].includes(r.status)
+        ) {
+          <button mat-button (click)="$event.stopPropagation(); payslip(r)">Bulletin</button>
+        }
+      </ng-template>
+    </app-data-table>
+  }
+</app-state>

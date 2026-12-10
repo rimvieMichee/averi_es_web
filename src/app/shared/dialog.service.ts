@@ -1,7 +1,9 @@
 import { Injectable, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { firstValueFrom } from 'rxjs';
-import { ConfirmDialog, FormDialog, FormDialogData } from './dialogs';
+import { ConfirmDialog } from './confirm-dialog/confirm-dialog';
+import { FormDialog } from './form-dialog/form-dialog';
+import { FormDialogData } from './dialogs.shared';
 
 // ========== Les formulaires (ajout, modification) s'ouvrent en tiroir à droite ; les confirmations restent au centre ==========
 @Injectable({ providedIn: 'root' })

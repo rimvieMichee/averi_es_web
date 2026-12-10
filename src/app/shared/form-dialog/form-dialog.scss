@@ -1,0 +1,252 @@
+:host,
+form {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+header {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 20px 24px 16px;
+  border-bottom: 1px solid #eef1f6;
+}
+header > div {
+  flex: 1;
+}
+h2[mat-dialog-title] {
+  margin: 0;
+  padding: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: -0.01em;
+}
+h2::before {
+  display: none;
+}
+header p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: #64748b;
+}
+.x {
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e6e9f2;
+  border-radius: 10px;
+  background: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  color: #64748b;
+}
+.x:hover {
+  color: #4f46e5;
+  border-color: #c7ccf5;
+}
+.x mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+.body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 22px 24px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 18px 14px;
+  align-content: start;
+  grid-auto-flow: row dense;
+}
+.body.two {
+  grid-template-columns: 1fr 1fr;
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.f {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.f > label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #334155;
+}
+em {
+  color: #ef4444;
+  font-style: normal;
+  margin-left: 3px;
+}
+.in {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 46px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid #e6e9f2;
+  background: #f8f9fd;
+  transition:
+    border-color 0.18s,
+    box-shadow 0.18s,
+    background 0.18s;
+}
+.in:hover {
+  border-color: #cfd5e6;
+}
+.in:focus-within {
+  background: #fff;
+  border-color: #4f46e5;
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.13);
+}
+.in > mat-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  color: #94a3b8;
+  flex: none;
+}
+.in:focus-within > mat-icon {
+  color: #4f46e5;
+}
+input,
+textarea {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  color: #0f172a;
+}
+input {
+  height: 100%;
+}
+.in.area {
+  height: auto;
+  padding: 10px 12px;
+}
+textarea {
+  resize: vertical;
+  min-height: 80px;
+  line-height: 1.5;
+}
+mat-select {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  --mat-select-trigger-text-size: 14px;
+}
+.in.bad {
+  border-color: #ef4444;
+  background: #fff7f7;
+}
+.f > small {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.f > small.bad-msg {
+  color: #dc2626;
+  font-weight: 500;
+}
+.eye {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  padding: 4px;
+  color: #94a3b8;
+  display: grid;
+  place-items: center;
+}
+.switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1.5px solid #e6e9f2;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.switch span {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+.switch b {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1e293b;
+}
+.switch small {
+  font-size: 12px;
+  color: #94a3b8;
+}
+.switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.switch i {
+  width: 40px;
+  height: 23px;
+  border-radius: 99px;
+  background: #d5dbe8;
+  position: relative;
+  flex: none;
+  transition: background 0.2s;
+}
+.switch i::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s;
+}
+.switch input:checked + i {
+  background: #4f46e5;
+}
+.switch input:checked + i::after {
+  transform: translateX(17px);
+}
+.switch input:focus-visible + i {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+.err {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 24px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fdecec;
+  color: #b91c1c;
+  font-size: 13px;
+}
+footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 24px;
+  border-top: 1px solid #eef1f6;
+  background: #fff;
+}
+@media (max-width: 560px) {
+  .body.two {
+    grid-template-columns: 1fr;
+  }
+}

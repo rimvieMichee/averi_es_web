@@ -1,0 +1,28 @@
+<div class="wrap">
+  <mat-card>
+    <h1>Mot de passe oublié</h1>
+    <p>Saisissez votre e-mail : si un compte existe, un lien de réinitialisation sera envoyé.</p>
+    <form (ngSubmit)="submit()">
+      <div class="f">
+        <label for="f-email">Adresse e-mail</label>
+        <div class="in">
+          <mat-icon>mail</mat-icon
+          ><input
+            id="f-email"
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            required
+            autocomplete="username"
+            placeholder="vous@entreprise.com"
+          />
+        </div>
+      </div>
+      @if (done()) {
+        <p class="ok" role="status">Si ce compte existe, un e-mail vient d'être envoyé.</p>
+      }
+      <button mat-flat-button type="submit" [disabled]="busy()">Envoyer le lien</button>
+      <p style="margin-top: 12px"><a routerLink="/login">Retour à la connexion</a></p>
+    </form>
+  </mat-card>
+</div>

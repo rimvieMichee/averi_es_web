@@ -1,0 +1,17 @@
+<app-page-header
+  title="Demandes de correction"
+  subtitle="Téléphone, e-mail, adresse et contact d'urgence uniquement"
+/>
+<app-data-table
+  #t
+  url="/correction-requests"
+  [columns]="cols"
+  emptyText="Aucune demande en attente."
+>
+  <ng-template #actions let-r>
+    @if (r.status === 'PENDING' && !auth.isReadOnly()) {
+      <button mat-button (click)="decide(r, true)">Approuver</button
+      ><button mat-button (click)="decide(r, false)">Refuser</button>
+    }
+  </ng-template>
+</app-data-table>

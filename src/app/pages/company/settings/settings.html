@@ -1,0 +1,33 @@
+<app-page-header title="Paramètres" subtitle="Profil de l'entreprise et règles de fonctionnement">
+  @if (!auth.isReadOnly()) {
+    <button mat-stroked-button (click)="editProfile()">Modifier le profil</button
+    ><button mat-flat-button (click)="editSettings()">Modifier les paramètres</button>
+  }
+</app-page-header>
+<app-state [loading]="loading()" [error]="error()">
+  @if (d(); as d) {
+    <div class="grid">
+      <mat-card
+        ><h3>Profil</h3>
+        <p>Raison sociale : {{ d.profile.legalName }}</p>
+        <p>IFU : {{ d.profile.ifu ?? '—' }}</p>
+        <p>CNSS : {{ d.profile.cnssNumber ?? '—' }}</p>
+        <p>Adresse : {{ d.profile.address ?? '—' }}</p>
+        <p>Contact : {{ d.profile.contactEmail ?? '—' }}</p></mat-card
+      >
+      <mat-card
+        ><h3>Paramètres</h3>
+        <p>Devise : {{ d.settings.currency }}</p>
+        <p>Fuseau : {{ d.settings.timezone }}</p>
+        <p>Alerte contrats : {{ d.settings.contractAlertDays }} jours</p>
+        <p>Jeu de règles de paie : {{ d.settings.defaultRuleSetCode ?? 'par défaut' }}</p>
+        <p>
+          Exception d'auto-approbation :
+          {{
+            d.settings.allowSelfApprovalException ? 'autorisée (motif obligatoire)' : 'interdite'
+          }}
+        </p></mat-card
+      >
+    </div>
+  }
+</app-state>

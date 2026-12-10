@@ -1,0 +1,39 @@
+<app-state [loading]="!p() && !error()" [error]="error()">
+  @if (p(); as p) {
+    <header>
+      <div>
+        <h2 mat-dialog-title>{{ p.employee.firstName }} {{ p.employee.lastName }}</h2>
+        <p>{{ p.employee.employeeNumber }} · réunion du {{ longDay(p.meeting.date) }}</p>
+      </div>
+      <button class="x" type="button" mat-dialog-close aria-label="Fermer">
+        <mat-icon>close</mat-icon>
+      </button>
+    </header>
+    <div class="body">
+      <div class="meta">
+        <span [class.ok]="p.presentAt"
+          ><mat-icon>{{ p.presentAt ? 'how_to_reg' : 'person_off' }}</mat-icon
+          >{{ p.presentAt ? 'Présent · ' + dateTimeFr(p.presentAt) : 'Présence non marquée' }}</span
+        >
+        <span [class.ok]="p.submittedAt"
+          ><mat-icon>{{ p.submittedAt ? 'send' : 'schedule' }}</mat-icon
+          >{{ p.submittedAt ? 'Envoyé · ' + dateTimeFr(p.submittedAt) : 'Point non envoyé' }}</span
+        >
+      </div>
+      @for (s of sections(p); track s.title) {
+        <h3>{{ s.title }}</h3>
+        @for (i of s.items; track $index) {
+          <article>
+            <h4>
+              <b>{{ $index + 1 }}</b
+              >{{ i.title }}
+            </h4>
+            <p>{{ i.detail }}</p>
+          </article>
+        } @empty {
+          <p class="muted">Rien d'envoyé.</p>
+        }
+      }
+    </div>
+  }
+</app-state>

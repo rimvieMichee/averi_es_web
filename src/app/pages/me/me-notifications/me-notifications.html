@@ -1,0 +1,35 @@
+<app-page-header title="Notifications" subtitle="Les nouvelles qui vous concernent" />
+<app-state [loading]="list.loading()" [error]="list.error()">
+  <div class="feed">
+    @for (n of list.data()?.items; track n.id) {
+      <article class="card item" [class.new]="!n.readAt">
+        <span class="tile"
+          ><mat-icon>{{ n.readAt ? 'notifications_none' : 'notifications_active' }}</mat-icon></span
+        >
+        <div>
+          <b>{{ n.title }}</b>
+          <p class="muted">{{ n.body }}</p>
+          <small>{{ dateTimeFr(n.createdAt) }}</small>
+        </div>
+        @if (!n.readAt) {
+          <button mat-button (click)="read(n.id)">Marquer comme lue</button>
+        }
+      </article>
+    } @empty {
+      <div class="empty">
+        <mat-icon>notifications_none</mat-icon><b>Aucune notification</b>Vous êtes à jour.
+      </div>
+    }
+  </div>
+  @if (list.data(); as d) {
+    @if (d.total > d.pageSize) {
+      <mat-paginator
+        [length]="d.total"
+        [pageSize]="d.pageSize"
+        [pageIndex]="d.page - 1"
+        [hidePageSize]="true"
+        (page)="go($event)"
+      />
+    }
+  }
+</app-state>

@@ -1,0 +1,82 @@
+<app-state [loading]="home.loading()" [error]="home.error()">
+  @if (home.data(); as h) {
+    <section class="banner">
+      <span class="avatar">{{
+        initials(profile.data()?.firstName, profile.data()?.lastName)
+      }}</span>
+      <div>
+        <h1>Bonjour {{ h.firstName }}</h1>
+        <p>{{ today }}</p>
+        @if (profile.data(); as p) {
+          <div class="chips">
+            <span class="chip"><mat-icon>badge</mat-icon>{{ p.employeeNumber }}</span>
+            @if (p.position) {
+              <span class="chip"><mat-icon>work</mat-icon>{{ p.position }}</span>
+            }
+            @if (p.establishment) {
+              <span class="chip"><mat-icon>location_on</mat-icon>{{ p.establishment }}</span>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <div class="two">
+      <article class="card">
+        <h3>
+          <span class="tile"><mat-icon>event</mat-icon></span> Prochaine réunion
+        </h3>
+        @if (meeting(); as m) {
+          <p class="amount cap">{{ longDay(m.meeting.date) }}</p>
+          <p class="muted">
+            {{ m.meeting.time ? 'À ' + m.meeting.time : 'Heure non précisée' }} · {{ report() }}
+          </p>
+          <a mat-flat-button routerLink="/me/meeting">{{
+            m.meeting.isToday ? 'Marquer ma présence' : 'Préparer mon point'
+          }}</a>
+        } @else {
+          <p class="muted">Aucun jour de réunion n'est encore fixé.</p>
+        }
+      </article>
+
+      <article class="card">
+        <h3>
+          <span class="tile green"><mat-icon>receipt_long</mat-icon></span> Dernier bulletin
+        </h3>
+        @if (payslips.data()?.items?.[0]; as b) {
+          <p class="amount">{{ fcfa(b.payroll.netAmount) }}</p>
+          <p class="muted">
+            Net à payer · <span class="cap">{{ period(b.payroll.period) }}</span>
+          </p>
+          <button mat-flat-button (click)="download(b.id)">
+            <mat-icon>download</mat-icon> Télécharger le PDF
+          </button>
+        } @else {
+          <p class="muted">Aucun bulletin publié pour le moment.</p>
+        }
+      </article>
+    </div>
+
+    <h2>Accès rapide</h2>
+    <nav class="grid">
+      @for (s of shortcuts; track s.path) {
+        <a class="card short" [routerLink]="s.path">
+          <span class="tile" [class]="'tile ' + s.tone"
+            ><mat-icon>{{ s.icon }}</mat-icon></span
+          >
+          <span
+            ><b>{{ s.title }}</b
+            ><small>{{ s.text }}</small></span
+          >
+          @if (s.path === '/me/notifications' && h.unreadNotifications) {
+            <em>{{ h.unreadNotifications }}</em>
+          }
+          @if (s.path === '/me/profile' && h.pendingCorrections) {
+            <em>{{ h.pendingCorrections }}</em>
+          }
+          <mat-icon class="go">chevron_right</mat-icon>
+        </a>
+      }
+    </nav>
+  }
+</app-state>

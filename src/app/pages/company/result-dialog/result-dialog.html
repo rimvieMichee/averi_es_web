@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>Détail du calcul</h2>
+<mat-dialog-content>
+  <app-state [loading]="!r() && !error()" [error]="error()">
+    @if (r(); as r) {
+      <p>
+        {{ r.preview ? 'Aperçu non définitif · ' : '' }}Règles {{ r.ruleVersion?.code }} v{{
+          r.ruleVersion?.version
+        }}{{ r.ruleVersion?.isDemo ? ' (DÉMONSTRATION fictive)' : '' }} · calcul n°{{
+          r.calculationVersion
+        }}
+      </p>
+      <table mat-table [dataSource]="r.items">
+        <ng-container matColumnDef="l"
+          ><th mat-header-cell *matHeaderCellDef>Ligne</th>
+          <td mat-cell *matCellDef="let i">{{ i.labelSnapshot }}</td></ng-container
+        >
+        <ng-container matColumnDef="b"
+          ><th mat-header-cell *matHeaderCellDef>Base</th>
+          <td mat-cell *matCellDef="let i">{{ fcfa(i.baseAmount) }}</td></ng-container
+        >
+        <ng-container matColumnDef="t"
+          ><th mat-header-cell *matHeaderCellDef>Taux</th>
+          <td mat-cell *matCellDef="let i">
+            {{ i.rateSnapshot ? i.rateSnapshot * 100 + ' %' : '' }}
+          </td></ng-container
+        >
+        <ng-container matColumnDef="a"
+          ><th mat-header-cell *matHeaderCellDef>Montant</th>
+          <td mat-cell *matCellDef="let i">{{ fcfa(i.amount) }}</td></ng-container
+        >
+        <tr mat-header-row *matHeaderRowDef="cols"></tr>
+        <tr mat-row *matRowDef="let i; columns: cols"></tr>
+      </table>
+      <p>
+        <strong
+          >Brut {{ fcfa(r.grossAmount) }} · Retenues {{ fcfa(r.deductions) }} · Net
+          {{ fcfa(r.netAmount) }}</strong
+        >
+      </p>
+      @if (r.anomalies?.length) {
+        <h4>Anomalies</h4>
+        @for (a of r.anomalies; track $index) {
+          <p>
+            <app-badge [value]="a.severity === 'BLOCKING' ? 'REJECTED' : 'PENDING'" />
+            {{ a.message }}
+          </p>
+        }
+      }
+    }
+  </app-state>
+</mat-dialog-content>
+<mat-dialog-actions align="end"
+  ><button mat-button mat-dialog-close>Fermer</button></mat-dialog-actions
+>

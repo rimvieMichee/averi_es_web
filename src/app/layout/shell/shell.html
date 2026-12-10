@@ -1,0 +1,136 @@
+<mat-sidenav-container class="root">
+  <mat-sidenav
+    [mode]="mobile() ? 'over' : 'side'"
+    [opened]="!mobile() || open()"
+    (closedStart)="open.set(false)"
+    class="nav"
+    role="navigation"
+    aria-label="Navigation principale"
+  >
+    <div class="side">
+      <div class="brand"><span class="logo">A</span><span>Averi</span></div>
+      <nav>
+        @for (n of visible(); track n.path; let i = $index) {
+          @if (n.group && n.group !== visible()[i - 1]?.group) {
+            <p class="grp">{{ n.group }}</p>
+          }
+          <a
+            class="item"
+            [routerLink]="n.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: n.path === base() }"
+            (click)="open.set(false)"
+          >
+            <mat-icon>{{ n.icon }}</mat-icon><span>{{ n.label }}</span>
+          </a>
+        }
+      </nav>
+      <div class="org">
+        <span class="oa">{{ orgName().charAt(0) }}</span>
+        <span class="ot"
+          ><b [title]="orgName()">{{ orgName() }}</b
+          ><small>Espace {{ space().toLowerCase() }}</small></span
+        >
+      </div>
+    </div>
+  </mat-sidenav>
+  <mat-sidenav-content>
+    <header class="bar">
+      @if (mobile()) {
+        <button class="ib" type="button" (click)="open.set(!open())" aria-label="Ouvrir le menu">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+      <div class="crumb">
+        <span>{{ space() }}</span
+        ><mat-icon>chevron_right</mat-icon><b>{{ current() }}</b>
+      </div>
+      <span class="spacer"></span>
+      @if (sites().length > 1) {
+        <label class="site" [class.on]="!!site.id()">
+          <mat-icon>location_on</mat-icon>
+          <select
+            [ngModel]="site.id()"
+            (ngModelChange)="site.select($event)"
+            aria-label="Établissement affiché"
+          >
+            <option value="">Tous les sites</option>
+            @for (s of sites(); track s.id) {
+              <option [value]="s.id">{{ s.name }}</option>
+            }
+          </select>
+        </label>
+      }
+      <div class="gs" (focusout)="closeSoon()">
+        <mat-icon>search</mat-icon>
+        <input
+          #gsInput
+          [ngModel]="q()"
+          (ngModelChange)="q.set($event); gsOpen.set(true)"
+          (focus)="gsOpen.set(true)"
+          (keydown.enter)="goFirst()"
+          (keydown.escape)="gsOpen.set(false)"
+          placeholder="Rechercher un écran"
+          aria-label="Recherche rapide"
+        />
+        <kbd>⌘K</kbd>
+        @if (gsOpen() && results().length) {
+          <ul class="res">
+            @for (r of results(); track r.path) {
+              <li>
+                <a [routerLink]="r.path" (click)="pick()"
+                  ><mat-icon>{{ r.icon }}</mat-icon
+                  >{{ r.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        }
+      </div>
+      @if (!auth.isPlatform()) {
+        <button class="ib" type="button" (click)="goNotifications()" aria-label="Notifications">
+          <mat-icon>notifications</mat-icon>
+          @if (unread()) {
+            <i>{{ unread() > 9 ? '9+' : unread() }}</i>
+          }
+        </button>
+      }
+      <button class="user" type="button" [matMenuTriggerFor]="menu" aria-label="Menu du compte">
+        <span class="ava">{{ initials() }}</span
+        ><span class="un">{{ auth.fullName() }}</span
+        ><mat-icon>expand_more</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu">
+        @for (m of otherCompanies(); track m.companyId) {
+          <button mat-menu-item (click)="switch(m.companyId)">
+            <mat-icon>swap_horiz</mat-icon> {{ m.companyName }}
+          </button>
+        }
+        @if (auth.can('self.read') && !auth.isEmployeeOnly) {
+          <button mat-menu-item (click)="go('/me')">
+            <mat-icon>badge</mat-icon> Mon espace employé
+          </button>
+        }
+        <button mat-menu-item (click)="logout()"><mat-icon>logout</mat-icon> Se déconnecter</button>
+      </mat-menu>
+    </header>
+    @if (auth.isReadOnly()) {
+      <div class="banner" role="status">
+        Compte en lecture seule : l'abonnement est expiré ou l'entreprise est suspendue. Contactez
+        l'administrateur de la plateforme.
+      </div>
+    }
+    @if (site.id() && siteName()) {
+      <div class="filtered" role="status">
+        <mat-icon>filter_alt</mat-icon> Affichage limité à <b>{{ siteName() }}</b>. La paie reste
+        préparée et approuvée pour toute l'entreprise.
+      </div>
+    }
+    <!-- ========== Changer de site recrée la page courante pour recharger ses données ========== -->
+    <main class="content" [attr.data-r]="rk()">
+      @for (key of [site.id()]; track key) {
+        <router-outlet />
+      }
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

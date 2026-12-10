@@ -1,0 +1,51 @@
+<app-page-header
+  title="Paiements"
+  subtitle="Net dû, payé et restant par employé ; paiements partiels autorisés"
+/>
+<mat-form-field appearance="outline" subscriptSizing="dynamic" class="f">
+  <mat-label>Période de paie</mat-label>
+  <mat-select [value]="period()" (valueChange)="period.set($event)">
+    <mat-option value="">Choisir une période…</mat-option>
+    @for (p of periods(); track p.id) {
+      <mat-option [value]="p.id"
+        >{{ monthLabel(p.year, p.month) }} — {{ label(p.status) }}</mat-option
+      >
+    }
+  </mat-select>
+</mat-form-field>
+@if (period()) {
+  <h2>Dû par employé</h2>
+  <app-data-table
+    #dues
+    [url]="'/payroll/periods/' + period() + '/dues'"
+    [columns]="dueCols"
+    emptyText="Aucune paie approuvée pour cette période."
+  >
+    <ng-template #actions let-r>
+      @if (auth.can('payments.create') && !auth.isReadOnly() && r.remaining !== '0') {
+        <button mat-flat-button (click)="pay(r)">Payer</button>
+      }
+    </ng-template>
+  </app-data-table>
+}
+<h2>Historique des paiements</h2>
+<app-data-table
+  #hist
+  url="/payments"
+  [params]="{ periodId: period() }"
+  [filters]="histFilters"
+  [columns]="histCols"
+  [searchable]="false"
+  emptyText="Aucun paiement enregistré."
+>
+  <ng-template #actions let-r>
+    @if (
+      auth.can('payments.create') &&
+      !auth.isReadOnly() &&
+      r.status === 'CONFIRMED' &&
+      !r.reversedPaymentId
+    ) {
+      <button mat-button (click)="reverse(r)">Annuler</button>
+    }
+  </ng-template>
+</app-data-table>

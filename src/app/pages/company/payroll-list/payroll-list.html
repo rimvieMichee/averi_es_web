@@ -1,0 +1,14 @@
+<app-page-header title="Paie" subtitle="Périodes de paie et workflow d'approbation">
+  @if (auth.can('payroll.calculate') && !auth.isReadOnly()) {
+    <button mat-flat-button (click)="create()">Nouvelle période</button>
+  }
+</app-page-header>
+<app-data-table
+  url="/payroll/periods"
+  [filters]="filters"
+  [columns]="cols"
+  [searchable]="false"
+  [clickable]="true"
+  (rowClick)="open($event)"
+  emptyText="Aucune période de paie."
+/>

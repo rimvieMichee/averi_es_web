@@ -1,0 +1,34 @@
+<app-page-header
+  title="Utilisateurs et rôles"
+  subtitle="Accès à l'application, rôles et permissions"
+>
+  @if (!auth.isReadOnly()) {
+    <button mat-flat-button (click)="invite()">Nouvel utilisateur</button>
+  }
+</app-page-header>
+<mat-tab-group>
+  <mat-tab label="Utilisateurs"
+    ><div class="pad">
+      <app-data-table #t url="/users" [columns]="cols" emptyText="Aucun utilisateur.">
+        <ng-template #actions let-r>
+          @if (!auth.isReadOnly()) {
+            <button mat-button (click)="roles(r)">Rôles</button>
+            @if (!r['employee']) {
+              <button mat-button (click)="link($any(r))">Relier à un employé</button>
+            }
+            @if (r.status === 'ACTIVE') {
+              <button mat-button (click)="act(r, 'deactivate')">Désactiver</button
+              ><button mat-button (click)="act(r, 'revoke-sessions')">Révoquer les sessions</button>
+            } @else {
+              <button mat-button (click)="act(r, 'reactivate')">Réactiver</button>
+            }
+          }
+        </ng-template>
+      </app-data-table>
+    </div></mat-tab
+  >
+  <mat-tab label="Rôles et permissions"
+    ><div class="pad">
+      <app-data-table url="/roles" [columns]="roleCols" [searchable]="false" /></div
+  ></mat-tab>
+</mat-tab-group>

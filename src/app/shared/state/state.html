@@ -1,0 +1,9 @@
+@if (loading()) {
+  <div class="box" role="status" aria-live="polite">Chargement…</div>
+} @else if (error()) {
+  <div class="box err" role="alert">{{ error() }}</div>
+} @else if (empty()) {
+  <div class="box">{{ emptyText() }}</div>
+} @else {
+  <ng-content />
+}

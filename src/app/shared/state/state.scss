@@ -1,0 +1,15 @@
+.box {
+  padding: 40px;
+  text-align: center;
+  color: #94a3b8;
+  animation: pulse 1.4s ease-in-out infinite;
+}
+.err {
+  color: #b91c1c;
+  animation: none;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

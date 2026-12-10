@@ -1,0 +1,111 @@
+<form #f="ngForm" (ngSubmit)="go(f.valid === true)" novalidate>
+  <header>
+    <div>
+      <h2 mat-dialog-title>{{ data.title }}</h2>
+      @if (data.intro) {
+        <p>{{ data.intro }}</p>
+      }
+    </div>
+    <button class="x" type="button" (click)="close()" aria-label="Fermer">
+      <mat-icon>close</mat-icon>
+    </button>
+  </header>
+  <div class="body" [class.two]="data.fields.length > 3">
+    @for (fl of data.fields; track fl.name) {
+      @if (fl.type === 'checkbox') {
+        <label class="switch wide">
+          <span
+            ><b>{{ fl.label }}</b>
+            @if (fl.hint) {
+              <small>{{ fl.hint }}</small>
+            }
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            [name]="fl.name"
+            [(ngModel)]="model[fl.name]"
+          /><i></i>
+        </label>
+      } @else {
+        <div class="f" [class.wide]="fl.wide || fl.type === 'textarea' || fl.type === 'email'">
+          <label [for]="'fd-' + fl.name"
+            >{{ fl.label }}
+            @if (fl.required) {
+              <em aria-hidden="true">*</em>
+            }
+          </label>
+          <div class="in" [class.area]="fl.type === 'textarea'" [class.bad]="invalid(f, fl.name)">
+            @switch (fl.type) {
+              @case ('select') {
+                <mat-select
+                  [id]="'fd-' + fl.name"
+                  [name]="fl.name"
+                  [(ngModel)]="model[fl.name]"
+                  (selectionChange)="fl.onChange?.($event.value, model)"
+                  [required]="!!fl.required"
+                  placeholder="Choisir…"
+                  [aria-label]="fl.label"
+                >
+                  @if (!fl.required) {
+                    <mat-option [value]="''">—</mat-option>
+                  }
+                  @for (o of fl.options; track o.value) {
+                    <mat-option [value]="o.value">{{ o.label }}</mat-option>
+                  }
+                </mat-select>
+              }
+              @case ('textarea') {
+                <textarea
+                  [id]="'fd-' + fl.name"
+                  rows="4"
+                  [name]="fl.name"
+                  [(ngModel)]="model[fl.name]"
+                  [required]="!!fl.required"
+                  placeholder="Saisir…"
+                ></textarea>
+              }
+              @default {
+                @if (fl.type !== 'date') {
+                  <mat-icon>{{ icon(fl) }}</mat-icon>
+                }
+                <input
+                  [id]="'fd-' + fl.name"
+                  [type]="fl.type === 'password' && show() ? 'text' : (fl.type ?? 'text')"
+                  [name]="fl.name"
+                  [(ngModel)]="model[fl.name]"
+                  [required]="!!fl.required"
+                  [attr.autocomplete]="fl.type === 'password' ? 'new-password' : 'off'"
+                />
+                @if (fl.type === 'password') {
+                  <button
+                    class="eye"
+                    type="button"
+                    (click)="show.set(!show())"
+                    aria-label="Afficher ou masquer"
+                  >
+                    <mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                }
+              }
+            }
+          </div>
+          @if (invalid(f, fl.name)) {
+            <small class="bad-msg">Ce champ est obligatoire.</small>
+          } @else if (fl.hint) {
+            <small>{{ fl.hint }}</small>
+          }
+        </div>
+      }
+    }
+  </div>
+  @if (error()) {
+    <p class="err" role="alert"><mat-icon>error_outline</mat-icon>{{ error() }}</p>
+  }
+  <footer>
+    <button mat-stroked-button type="button" (click)="close()">Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="busy()">
+      {{ busy() ? 'Enregistrement…' : (data.submitLabel ?? 'Enregistrer') }}
+    </button>
+  </footer>
+</form>

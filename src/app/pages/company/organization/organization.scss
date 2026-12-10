@@ -1,0 +1,10 @@
+.pad {
+  padding: 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.pad app-data-table {
+  width: 100%;
+}

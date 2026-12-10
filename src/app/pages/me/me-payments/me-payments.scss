@@ -1,0 +1,33 @@
+@use '../me';
+
+.rows {
+  padding: 6px 22px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+}
+.row + .row {
+  border-top: 1px solid #f0f2f7;
+}
+.what {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.value {
+  display: flex;
+  flex-direction: column;
+  text-align: right;
+}
+b {
+  color: #0f172a;
+  font-size: 14px;
+}
+small {
+  color: #94a3b8;
+  font-size: 12.5px;
+}

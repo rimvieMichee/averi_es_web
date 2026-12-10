@@ -1,0 +1,87 @@
+<div class="login">
+  <section class="visual">
+    <img
+      src="imageconnexion.jpg"
+      alt="Une équipe travaille ensemble autour d'un ordinateur portable"
+    />
+    <div class="brand"><span class="logo">A</span> Averi</div>
+    <div class="caption">
+      <h2>Vos équipes avancent, Averi s'occupe de la paie.</h2>
+      <p>
+        Dossiers du personnel, contrats, bulletins et paiements des salaires réunis dans un seul
+        espace sécurisé.
+      </p>
+      <div class="chips">
+        <span><mat-icon>groups</mat-icon> Personnel</span>
+        <span><mat-icon>payments</mat-icon> Paie et bulletins</span>
+        <span><mat-icon>verified_user</mat-icon> Accès sécurisés</span>
+      </div>
+    </div>
+  </section>
+  <section class="side">
+    <div class="box">
+      <h1>Connexion</h1>
+      <p>Accédez à votre espace RH et paie.</p>
+      <form #form="ngForm" (ngSubmit)="form.valid && submit()" novalidate>
+        <div class="f">
+          <label for="email">Adresse e-mail</label>
+          <div class="in" [class.bad]="mail.invalid && (mail.touched || form.submitted)">
+            <mat-icon>mail</mat-icon>
+            <input
+              id="email"
+              #mail="ngModel"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              required
+              email
+              autocomplete="username"
+              placeholder="vous@entreprise.com"
+            />
+          </div>
+          @if (mail.invalid && (mail.touched || form.submitted)) {
+            <small class="hint">Saisissez une adresse e-mail valide.</small>
+          }
+        </div>
+        <div class="f">
+          <label for="password">Mot de passe</label>
+          <div class="in" [class.bad]="pwd.invalid && (pwd.touched || form.submitted)">
+            <mat-icon>lock</mat-icon>
+            <input
+              id="password"
+              #pwd="ngModel"
+              [type]="show() ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              required
+              autocomplete="current-password"
+              placeholder="Votre mot de passe"
+              (keyup)="checkCaps($event)"
+            />
+            <button
+              class="eye"
+              type="button"
+              (click)="show.set(!show())"
+              [attr.aria-label]="show() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            >
+              <mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+          </div>
+          @if (pwd.invalid && (pwd.touched || form.submitted)) {
+            <small class="hint">Le mot de passe est obligatoire.</small>
+          } @else if (caps()) {
+            <small class="hint caps">La touche Verr. Maj est activée.</small>
+          }
+        </div>
+        <div class="row"><a routerLink="/forgot">Mot de passe oublié ?</a></div>
+        @if (error()) {
+          <p class="err" role="alert">{{ error() }}</p>
+        }
+        <button mat-flat-button type="submit" [disabled]="busy()">
+          {{ busy() ? 'Connexion…' : 'Se connecter' }}
+        </button>
+      </form>
+    </div>
+    <small class="legal">© 2026 Averi · Burkina Faso</small>
+  </section>
+</div>

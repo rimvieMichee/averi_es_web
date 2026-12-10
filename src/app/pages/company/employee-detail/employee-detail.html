@@ -1,0 +1,112 @@
+<app-state [loading]="loading()" [error]="error()">
+  @if (e(); as e) {
+    <app-page-header
+      [title]="e.firstName + ' ' + e.lastName"
+      [subtitle]="'Matricule ' + e.employeeNumber"
+    >
+      <app-badge [value]="e.status" />
+      @if (auth.can('employees.update') && !auth.isReadOnly()) {
+        <button mat-stroked-button (click)="edit()">Modifier</button>
+        <button mat-stroked-button (click)="changeStatus()">Changer le statut</button>
+        @if (!e.hasPortalAccess && e.email && auth.can('employees.update')) {
+          <button mat-stroked-button (click)="invite()">Créer l'accès employé</button>
+        }
+      }
+      <a mat-button routerLink="/app/employees">Retour</a>
+    </app-page-header>
+    <mat-tab-group>
+      <mat-tab label="Informations">
+        <div class="grid">
+          <mat-card
+            ><h3>Identité</h3>
+            <p>E-mail : {{ e.email ?? '—' }}</p>
+            <p>Téléphone : {{ e.phone ?? '—' }}</p>
+            <p>Adresse : {{ e.address ?? '—' }}</p>
+            <p>CNSS : {{ e.cnssNumber ?? '—' }}</p></mat-card
+          >
+          <mat-card
+            ><h3>Emploi</h3>
+            <p>Embauche : {{ dateFr(e.hireDate) }}</p>
+            <p>Département : {{ e.assignment?.department?.name ?? '—' }}</p>
+            <p>Fonction : {{ e.assignment?.position?.title ?? '—' }}</p>
+            <p>Établissement : {{ e.assignment?.establishment?.name ?? '—' }}</p>
+            <p>Accès employé : {{ e.hasPortalAccess ? 'Oui' : 'Non' }}</p>
+            @if (e.exitDate) {
+              <p>Sortie : {{ dateFr(e.exitDate) }}</p>
+            }
+          </mat-card>
+        </div>
+      </mat-tab>
+      <mat-tab label="Contrats">
+        <div class="pad">
+          @if (auth.can('contracts.manage') && !auth.isReadOnly()) {
+            <button mat-flat-button (click)="newContract()">Nouveau contrat</button>
+          }
+          <app-data-table
+            #ct
+            [url]="'/employees/' + id + '/contracts'"
+            [columns]="contractCols"
+            [searchable]="false"
+            emptyText="Aucun contrat."
+          >
+            <ng-template #actions let-r>
+              @if (auth.can('contracts.manage') && r.status === 'ACTIVE' && !auth.isReadOnly()) {
+                <button mat-button (click)="terminate(r)">Terminer</button>
+              }
+            </ng-template>
+          </app-data-table>
+        </div>
+      </mat-tab>
+      <mat-tab label="Documents">
+        <div class="pad">
+          @if (auth.can('documents.manage') && !auth.isReadOnly()) {
+            <input
+              #file
+              type="file"
+              hidden
+              accept=".pdf,.png,.jpg,.jpeg"
+              (change)="upload(file)"
+            /><button mat-flat-button (click)="file.click()">Ajouter un document</button>
+          }
+          <app-data-table
+            #dt
+            [url]="'/employees/' + id + '/documents'"
+            [columns]="docCols"
+            emptyText="Aucun document."
+          >
+            <ng-template #actions let-r
+              ><button mat-button (click)="download(r)">Télécharger</button></ng-template
+            >
+          </app-data-table>
+        </div>
+      </mat-tab>
+      @if (auth.can('employees.read')) {
+        <mat-tab label="Historique"
+          ><div class="pad">
+            <app-data-table
+              [url]="'/employees/' + id + '/history'"
+              [columns]="histCols"
+              [searchable]="false"
+              emptyText="Aucun événement."
+            /></div
+        ></mat-tab>
+      }
+      @if (auth.can('compensation.read')) {
+        <mat-tab label="Rémunération">
+          <div class="pad">
+            @if (auth.can('compensation.manage') && !auth.isReadOnly()) {
+              <button mat-flat-button (click)="newSalary()">Nouvelle rémunération</button>
+            }
+            <app-data-table
+              #st
+              [url]="'/employees/' + id + '/salaries'"
+              [columns]="salaryCols"
+              [searchable]="false"
+              emptyText="Aucune rémunération enregistrée."
+            />
+          </div>
+        </mat-tab>
+      }
+    </mat-tab-group>
+  }
+</app-state>

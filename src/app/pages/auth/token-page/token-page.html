@@ -1,0 +1,69 @@
+<div class="wrap">
+  <mat-card>
+    <h1>{{ invite ? 'Activer mon compte' : 'Nouveau mot de passe' }}</h1>
+    <p>Choisissez un mot de passe d'au moins 12 caractères.</p>
+    <form (ngSubmit)="submit()">
+      @if (invite) {
+        <div class="two">
+          <div class="f">
+            <label for="fn">Prénom</label>
+            <div class="in">
+              <mat-icon>person</mat-icon
+              ><input
+                id="fn"
+                type="text"
+                name="fn"
+                [(ngModel)]="firstName"
+                autocomplete="given-name"
+              />
+            </div>
+          </div>
+          <div class="f">
+            <label for="ln">Nom</label>
+            <div class="in">
+              <mat-icon>badge</mat-icon
+              ><input
+                id="ln"
+                type="text"
+                name="ln"
+                [(ngModel)]="lastName"
+                autocomplete="family-name"
+              />
+            </div>
+          </div>
+        </div>
+      }
+      <div class="f">
+        <label for="pw">Mot de passe</label>
+        <div class="in">
+          <mat-icon>lock</mat-icon>
+          <input
+            id="pw"
+            [type]="show() ? 'text' : 'password'"
+            name="pw"
+            [(ngModel)]="password"
+            required
+            minlength="12"
+            autocomplete="new-password"
+            placeholder="12 caractères minimum"
+          />
+          <button
+            class="eye"
+            type="button"
+            (click)="show.set(!show())"
+            [attr.aria-label]="show() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+          >
+            <mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+        </div>
+      </div>
+      @if (error()) {
+        <p class="err" role="alert">{{ error() }}</p>
+      }
+      @if (done()) {
+        <p class="ok" role="status">C'est fait. <a routerLink="/login">Se connecter</a></p>
+      }
+      <button mat-flat-button type="submit" [disabled]="busy() || done()">Valider</button>
+    </form>
+  </mat-card>
+</div>

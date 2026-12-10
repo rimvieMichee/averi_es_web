@@ -1,0 +1,87 @@
+<app-state [loading]="profile.loading()" [error]="profile.error()">
+  @if (profile.data(); as p) {
+    <section class="banner">
+      <span class="avatar">{{ initials(p.firstName, p.lastName) }}</span>
+      <div class="who">
+        <h1>{{ p.firstName }} {{ p.lastName }}</h1>
+        <p>{{ p.position ?? 'Fonction non renseignée' }} · Matricule {{ p.employeeNumber }}</p>
+      </div>
+      <button mat-flat-button class="white" (click)="request()">
+        <mat-icon>edit</mat-icon> Demander une correction
+      </button>
+    </section>
+
+    <div class="two">
+      <article class="card">
+        <h3>
+          <span class="tile"><mat-icon>work</mat-icon></span> Mon poste
+        </h3>
+        <dl>
+          <div>
+            <dt>Département</dt>
+            <dd>{{ p.department ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Fonction</dt>
+            <dd>{{ p.position ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Établissement</dt>
+            <dd>{{ p.establishment ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Date d'embauche</dt>
+            <dd>{{ dateFr(p.hireDate) }}</dd>
+          </div>
+          <div>
+            <dt>Statut</dt>
+            <dd><app-badge [value]="p.status" /></dd>
+          </div>
+        </dl>
+      </article>
+      <article class="card">
+        <h3>
+          <span class="tile green"><mat-icon>contact_phone</mat-icon></span> Mes coordonnées
+        </h3>
+        <dl>
+          <div>
+            <dt>E-mail</dt>
+            <dd>{{ p.email ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Téléphone</dt>
+            <dd>{{ p.phone ?? '—' }}</dd>
+          </div>
+          <div>
+            <dt>Adresse</dt>
+            <dd>{{ p.address ?? '—' }}</dd>
+          </div>
+        </dl>
+        <p class="muted note">
+          Seuls le téléphone, l'e-mail, l'adresse et le contact d'urgence peuvent faire l'objet
+          d'une demande. Les RH la valident.
+        </p>
+      </article>
+    </div>
+
+    <article class="card requests">
+      <h3>
+        <span class="tile amber"><mat-icon>history</mat-icon></span> Mes demandes
+      </h3>
+      @for (r of corrections.data(); track r.id) {
+        <div class="row">
+          <div>
+            <b>{{ fields[r.field] ?? r.field }} → {{ r.proposedValue }}</b
+            ><small
+              >Envoyée le {{ dateFr(r.createdAt)
+              }}{{ r.decisionNote ? ' · Réponse RH : ' + r.decisionNote : '' }}</small
+            >
+          </div>
+          <app-badge [value]="r.status" />
+        </div>
+      } @empty {
+        <p class="muted">Aucune demande pour le moment.</p>
+      }
+    </article>
+  }
+</app-state>

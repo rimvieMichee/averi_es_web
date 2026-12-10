@@ -1,0 +1,8 @@
+<app-page-header title="Factures" subtitle="Règlements partiels possibles, plafonnés au solde" />
+<app-data-table #t url="/platform/invoices" [filters]="filters" [columns]="cols">
+  <ng-template #actions let-r>
+    @if (r.status === 'ISSUED') {
+      <button mat-button (click)="pay(r)">Enregistrer un règlement</button>
+    }
+  </ng-template>
+</app-data-table>

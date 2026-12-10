@@ -1,0 +1,10 @@
+<app-page-header title="Contrats" subtitle="Suivi des contrats et des échéances" />
+<app-data-table
+  url="/contracts"
+  [filters]="filters"
+  [columns]="cols"
+  [searchable]="false"
+  [clickable]="true"
+  (rowClick)="open($event)"
+  emptyText="Aucun contrat."
+/>

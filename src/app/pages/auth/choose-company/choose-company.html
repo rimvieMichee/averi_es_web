@@ -1,0 +1,16 @@
+<div class="wrap">
+  <mat-card>
+    <h1>Choisir une entreprise</h1>
+    <p>Votre compte est rattaché à plusieurs entreprises.</p>
+    @for (m of auth.me()?.memberships ?? []; track m.companyId) {
+      <button
+        mat-stroked-button
+        style="width: 100%; margin-bottom: 8px"
+        (click)="pick(m.companyId)"
+      >
+        {{ m.companyName }}
+      </button>
+    }
+    <button mat-button (click)="out()">Se déconnecter</button>
+  </mat-card>
+</div>

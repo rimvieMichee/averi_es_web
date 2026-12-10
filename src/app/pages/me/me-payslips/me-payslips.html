@@ -1,0 +1,35 @@
+<app-page-header title="Mes bulletins" subtitle="Bulletins publiés par votre entreprise" />
+<app-state [loading]="list.loading()" [error]="list.error()">
+  <div class="grid">
+    @for (b of list.data()?.items; track b.id) {
+      <article class="card">
+        <h3>
+          <span class="tile green"><mat-icon>receipt_long</mat-icon></span
+          ><span class="cap">{{ period(b.payroll.period) }}</span>
+        </h3>
+        <p class="muted">Net à payer</p>
+        <p class="amount">{{ fcfa(b.payroll.netAmount) }}</p>
+        <p class="muted">N° {{ b.number }} · publié le {{ dateFr(b.publishedAt) }}</p>
+        <button mat-stroked-button (click)="download(b.id)">
+          <mat-icon>download</mat-icon> Télécharger le PDF
+        </button>
+      </article>
+    } @empty {
+      <div class="empty">
+        <mat-icon>receipt_long</mat-icon><b>Aucun bulletin pour le moment</b>Vos fiches de paie
+        apparaîtront ici dès leur publication.
+      </div>
+    }
+  </div>
+  @if (list.data(); as d) {
+    @if (d.total > d.pageSize) {
+      <mat-paginator
+        [length]="d.total"
+        [pageSize]="d.pageSize"
+        [pageIndex]="d.page - 1"
+        [hidePageSize]="true"
+        (page)="go($event)"
+      />
+    }
+  }
+</app-state>

@@ -1,0 +1,99 @@
+<app-page-header title="Tableau de bord" [subtitle]="auth.companyName()" />
+<app-state [loading]="loading()" [error]="error()">
+  @if (d(); as d) {
+    <div class="kpis">
+      <div class="kpi">
+        <span class="ic b"><mat-icon>groups</mat-icon></span>
+        <div>
+          <span class="v">{{ total(d) }}</span
+          ><span class="l">Effectif total</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="ic g"><mat-icon>how_to_reg</mat-icon></span>
+        <div>
+          <span class="v">{{ d.headcount['ACTIVE'] ?? 0 }}</span
+          ><span class="l">En poste</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="ic o"><mat-icon>event_busy</mat-icon></span>
+        <div>
+          <span class="v">{{ d.contractsExpiringIn30Days }}</span
+          ><span class="l">Contrats expirant sous 30 j</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <span class="ic p"><mat-icon>payments</mat-icon></span>
+        <div>
+          <span class="v">{{ d.lastPeriod ? fcfa(d.lastPeriod.gross) : '—' }}</span
+          ><span class="l">Masse salariale brute</span>
+        </div>
+      </div>
+    </div>
+    <div class="grid2">
+      <mat-card
+        ><h3>Évolution des effectifs <small>12 derniers mois</small></h3>
+        <app-line-chart [data]="evolution(d)" title="Évolution des effectifs"
+      /></mat-card>
+      <mat-card
+        ><h3>Répartition du personnel <small>par service</small></h3>
+        <app-donut [data]="d.byDepartment" title="Répartition par service"
+      /></mat-card>
+    </div>
+    <div class="grid2">
+      <mat-card
+        ><h3>Activités récentes</h3>
+        @for (a of d.recentActivity; track $index) {
+          <div class="row">
+            <mat-icon>{{ a.result === 'SUCCESS' ? 'check_circle' : 'error' }}</mat-icon
+            ><span>{{ actionLabel(a.action) }}</span
+            ><small class="r">{{ dateFr(a.createdAt) }}</small>
+          </div>
+        } @empty {
+          <p class="muted">Aucune activité pour l'instant.</p>
+        }
+      </mat-card>
+      <mat-card
+        ><h3>Prochaines échéances</h3>
+        @for (x of d.upcomingDeadlines; track $index) {
+          <div class="row">
+            <mat-icon>event</mat-icon><span>{{ x.label }}</span
+            ><small class="r">{{ dateFr(x.date) }}</small>
+          </div>
+        } @empty {
+          <p class="muted">Aucune échéance dans les 90 prochains jours.</p>
+        }
+        @if (d.pendingApprovals || d.pendingCorrections) {
+          <div class="row">
+            <mat-icon>pending_actions</mat-icon
+            ><span
+              >{{ d.pendingApprovals }} paie(s) à approuver ·
+              {{ d.pendingCorrections }} correction(s)</span
+            >
+          </div>
+        }
+      </mat-card>
+    </div>
+    @if (!d.lastPeriod) {
+      <p class="muted">
+        Aucune période de paie pour l'instant. <a routerLink="/app/payroll">Créer une période</a>
+      </p>
+    }
+  }
+</app-state>
+@if (auth.can('payroll.read')) {
+  @if (mass().length) {
+    <mat-card class="mass"
+      ><h3>Masse salariale nette par période</h3>
+      <app-bar-chart [data]="mass()" title="Masse salariale"
+    /></mat-card>
+  }
+  <h2>Masse salariale par période</h2>
+  <app-data-table
+    url="/reports/payroll-mass"
+    [columns]="cols"
+    [searchable]="false"
+    emptyText="Aucune période."
+  />
+}

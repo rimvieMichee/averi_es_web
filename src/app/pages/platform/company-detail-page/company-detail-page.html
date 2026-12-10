@@ -1,0 +1,57 @@
+<app-state [loading]="loading()" [error]="error()">
+  @if (c(); as c) {
+    <app-page-header [title]="c.name" [subtitle]="c.legalName">
+      <app-badge [value]="c.status" />
+      @if (c.status === 'ACTIVE') {
+        <button mat-stroked-button (click)="status('SUSPENDED')">Suspendre</button>
+      }
+      @if (c.status === 'SUSPENDED') {
+        <button mat-stroked-button (click)="status('ACTIVE')">Réactiver</button>
+      }
+      @if (c.status !== 'ARCHIVED') {
+        <button mat-stroked-button (click)="status('ARCHIVED')">Archiver</button>
+      }
+      <button mat-flat-button (click)="changePlan()">Changer de forfait</button>
+    </app-page-header>
+    <div class="grid">
+      <mat-card
+        ><h3>Informations</h3>
+        <p>IFU : {{ c.ifu ?? '—' }}</p>
+        <p>Contact : {{ c.contactEmail ?? '—' }}</p>
+        <p>
+          {{ c._count.employees }} employé(s) · {{ c._count.memberships }} utilisateur(s)
+        </p></mat-card
+      >
+      <mat-card
+        ><h3>Abonnements</h3>
+        @for (s of c.subscriptions; track s.id) {
+          <p>
+            <app-badge [value]="s.status" /> {{ s.plan.name }} · {{ dateFr(s.startsAt) }} →
+            {{ dateFr(s.endsAt) }} · {{ fcfa(s.priceSnapshot) }}
+          </p>
+        }
+      </mat-card>
+      <mat-card
+        ><h3>Administrateurs <button mat-button (click)="invite()">Inviter</button></h3>
+        @for (a of c.admins; track a.user.email) {
+          <p>
+            {{ a.user.firstName }} {{ a.user.lastName }} · {{ a.user.email }}
+            <app-badge [value]="a.status" />
+          </p>
+        }
+        @for (i of c.pendingInvites; track i.id) {
+          <p class="muted">
+            Invitation en attente : {{ i.email }} (expire le {{ dateFr(i.expiresAt) }})
+          </p>
+        }
+      </mat-card>
+      <mat-card
+        ><h3>Factures récentes</h3>
+        @for (i of c.invoices; track i.id) {
+          <p>{{ i.number }} · {{ fcfa(i.amount) }} <app-badge [value]="i.status" /></p>
+        }
+        <a routerLink="/platform/invoices">Voir toutes les factures</a>
+      </mat-card>
+    </div>
+  }
+</app-state>
